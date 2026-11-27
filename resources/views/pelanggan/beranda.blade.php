@@ -80,8 +80,8 @@
                 </div>
                 <div class="aksi-dua">
                     <a href="{{ route('pelanggan.pesanan.show', $pesananAktif->id) }}" class="btn btn-kedua">Detail</a>
-                    @if(!$pesananAktif->pembayaran)
-                        <a href="{{ route('pelanggan.pesanan.show', $pesananAktif->id) }}#bayar" class="btn btn-utama">Bayar</a>
+                    @if(!$pesananAktif->pembayaran || $pesananAktif->pembayaran->status === 'ditolak')
+                        <a href="{{ route('pelanggan.pesanan.show', $pesananAktif->id) }}#bayar" class="btn btn-utama">{{ $pesananAktif->pembayaran?->status === 'ditolak' ? 'Bayar ulang' : 'Bayar' }}</a>
                     @endif
                 </div>
             </div>

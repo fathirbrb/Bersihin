@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Paket')
+@section('tanpa_galat_atas', true)
 
 @section('content')
     <div class="kepala">
@@ -51,25 +52,38 @@
     <dialog id="dialog-paket" aria-labelledby="judul-paket">
         <h2 id="judul-paket">Ubah paket</h2>
         <p>Harga baru berlaku untuk pesanan baru.</p>
-        <form action="" method="POST" id="form-paket">
+        <form action="{{ old('_paket_id') ? route('admin.paket.update', old('_paket_id')) : '' }}" method="POST" id="form-paket">
             @csrf
             @method('PUT')
-            <div class="isian">
+            <input type="hidden" name="_paket_id" id="input-paket-id" value="{{ old('_paket_id') }}">
+            <div class="isian {{ $errors->has('nama_paket') ? 'isian-salah' : '' }}">
                 <label for="nama_paket">Nama paket</label>
-                <input type="text" id="nama_paket" name="nama_paket" required>
+                <input type="text" id="nama_paket" name="nama_paket" value="{{ old('nama_paket') }}" required>
+                @error('nama_paket')
+                    <p class="galat">{{ $message }}</p>
+                @enderror
             </div>
-            <div class="isian">
+            <div class="isian {{ $errors->has('deskripsi') ? 'isian-salah' : '' }}">
                 <label for="deskripsi">Deskripsi</label>
-                <textarea id="deskripsi" name="deskripsi" rows="3" required></textarea>
+                <textarea id="deskripsi" name="deskripsi" rows="3" required>{{ old('deskripsi') }}</textarea>
+                @error('deskripsi')
+                    <p class="galat">{{ $message }}</p>
+                @enderror
             </div>
             <div class="isian-dua">
-                <div class="isian">
+                <div class="isian {{ $errors->has('harga') ? 'isian-salah' : '' }}">
                     <label for="harga">Harga (Rp)</label>
-                    <input type="number" id="harga" name="harga" min="0" step="1000" inputmode="numeric" required>
+                    <input type="number" id="harga" name="harga" min="0" step="1000" inputmode="numeric" value="{{ old('harga') }}" required>
+                    @error('harga')
+                        <p class="galat">{{ $message }}</p>
+                    @enderror
                 </div>
-                <div class="isian">
+                <div class="isian {{ $errors->has('estimasi_durasi_jam') ? 'isian-salah' : '' }}">
                     <label for="estimasi_durasi_jam">Durasi (jam)</label>
-                    <input type="number" id="estimasi_durasi_jam" name="estimasi_durasi_jam" min="1" inputmode="numeric" required>
+                    <input type="number" id="estimasi_durasi_jam" name="estimasi_durasi_jam" min="1" inputmode="numeric" value="{{ old('estimasi_durasi_jam') }}" required>
+                    @error('estimasi_durasi_jam')
+                        <p class="galat">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
             <div class="aksi">
@@ -102,6 +116,7 @@
             const f = document.getElementById('form-paket');
             if (f) {
                 f.action = p.update_url;
+                if (f.elements['_paket_id']) f.elements['_paket_id'].value = p.id;
                 if (f.elements['nama_paket']) f.elements['nama_paket'].value = p.nama_paket;
                 if (f.elements['deskripsi']) f.elements['deskripsi'].value = p.deskripsi;
                 if (f.elements['harga']) f.elements['harga'].value = p.harga;
@@ -113,6 +128,9 @@
     // Close dialog when clicking backdrop
     const dialogPaket = document.getElementById('dialog-paket');
     if (dialogPaket) {
+        @if($errors->any())
+            dialogPaket.showModal();
+        @endif
         dialogPaket.addEventListener('click', (e) => {
             const rect = dialogPaket.getBoundingClientRect();
             if (

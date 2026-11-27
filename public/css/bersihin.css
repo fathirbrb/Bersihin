@@ -42,7 +42,7 @@ a { color: var(--ember); text-underline-offset: 3px; }
 .nama { font-size: 14px; color: var(--tinta-2); }
 
 /* Ikon profil di bar atas */
-.avatar { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ember-muda); color: var(--ember-tua); overflow: hidden; transition: box-shadow 140ms var(--keluar); }
+.avatar { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ember-muda); color: var(--ember-tua); overflow: hidden; transition: box-shadow 140ms var(--keluar); text-decoration: none; }
 .avatar svg { width: 24px; height: 24px; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar:hover, .avatar[aria-current=page] { box-shadow: 0 0 0 2px var(--keramik), 0 0 0 4px var(--ember); }
@@ -132,6 +132,8 @@ h2.bagian { font-size: 19px; letter-spacing: -.01em; margin: 32px 0 12px; }
 .info dt { color: var(--tinta-2); }
 .info dd { font-weight: 500; overflow-wrap: anywhere; }
 .aksi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.aksi-tumpuk { display: grid; gap: 4px; justify-items: center; }
+.aksi-tumpuk form { width: 100%; }
 
 .daftar { background: var(--lantai); border-radius: var(--r-kartu); padding: 4px 20px; }
 .baris { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; text-decoration: none; color: inherit; }

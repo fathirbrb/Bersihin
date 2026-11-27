@@ -66,7 +66,6 @@
 Pastikan perangkat sudah terpasang:
 - **PHP** >= 8.2 (ekstensi `pdo_pgsql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`)
 - **Composer** >= 2.x
-- **Node.js** >= 18.x dan **NPM** (bila membangun aset Vite)
 - **PostgreSQL** >= 14
 
 ---
@@ -82,7 +81,6 @@ cd Bersihin
 ### 2. Pasang Dependensi
 ```bash
 composer install
-npm install
 ```
 
 ### 3. Konfigurasi Lingkungan (`.env`)
@@ -124,7 +122,6 @@ php artisan storage:link
 ```bash
 php artisan serve
 ```
-*(Jika perlu membangun atau memantau aset `resources/css/app.css`, jalankan `npm run dev` di terminal terpisah. Sebagian besar tampilan utama menggunakan berkas statis `public/css/bersihin.css`.)*
 
 Buka browser dan akses: **[http://localhost:8000](http://localhost:8000)**
 
