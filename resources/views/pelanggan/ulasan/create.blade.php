@@ -2,6 +2,7 @@
 
 @section('title', 'Tulis Ulasan')
 @section('main-class', 'sempit')
+@section('galat-di-isian', 'ya')
 
 @section('content')
 <a href="{{ route('pelanggan.ulasan.index') }}" class="kembali">
@@ -17,7 +18,7 @@
 <form action="{{ route('pelanggan.ulasan.store', $pesanan->id) }}" method="POST">
     @csrf
 
-    <fieldset class="isian" style="border:none;">
+    <fieldset class="isian">
         <legend class="judul-isian">Bintang</legend>
         <div class="rating">
             <input type="radio" name="rating" id="r1" value="1" data-label="Kecewa" {{ old('rating') == '1' ? 'checked' : '' }} required>
@@ -42,7 +43,7 @@
     </fieldset>
 
     <div class="isian">
-        <label for="komentar">Komentar <span class="sub-baris" style="display:inline;">(opsional)</span></label>
+        <label for="komentar">Komentar <span class="sub-baris sejajar">(opsional)</span></label>
         <textarea id="komentar" name="komentar" rows="4" placeholder="Ceritain sedikit">{{ old('komentar') }}</textarea>
         @error('komentar')
             <p class="galat">{{ $message }}</p>

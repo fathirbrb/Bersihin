@@ -18,8 +18,11 @@ class PelangganPesananController extends Controller
         $pesananAktif = Pesanan::with(['paketLayanan', 'petugas', 'pembayaran'])
             ->where('pelanggan_id', Auth::id())
             ->whereIn('status', ['menunggu', 'diterima', 'dikerjakan'])
-            ->latest('tanggal')
-            ->latest('jam_mulai')
+            // Dikerjakan dulu, lalu jadwal terdekat
+            ->orderByRaw("CASE WHEN status = 'dikerjakan' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN tanggal < ? THEN 1 ELSE 0 END', [today()->toDateString()])
+            ->orderBy('tanggal')
+            ->orderBy('jam_mulai')
             ->first();
 
         $paketLayanan = PaketLayanan::orderBy('harga')->get();
@@ -29,7 +32,7 @@ class PelangganPesananController extends Controller
 
     public function index(): View
     {
-        $pesanan = Pesanan::with(['paketLayanan', 'petugas', 'ulasan'])
+        $pesanan = Pesanan::with('paketLayanan')
             ->where('pelanggan_id', Auth::id())
             ->latest('tanggal')
             ->latest('jam_mulai')

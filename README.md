@@ -66,7 +66,6 @@
 Pastikan perangkat sudah terpasang:
 - **PHP** >= 8.2 (ekstensi `pdo_pgsql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`)
 - **Composer** >= 2.x
-- **Node.js** >= 18.x dan **NPM** (bila membangun aset Vite)
 - **PostgreSQL** >= 14
 
 ---
@@ -82,7 +81,6 @@ cd Bersihin
 ### 2. Pasang Dependensi
 ```bash
 composer install
-npm install
 ```
 
 ### 3. Konfigurasi Lingkungan (`.env`)
@@ -101,9 +99,9 @@ DB_DATABASE=bersihin
 DB_USERNAME=postgres
 DB_PASSWORD=secret
 
-BANK_NAMA=
-BANK_NOMOR=
-BANK_ATAS_NAMA=
+BANK_NAMA=BCA
+BANK_NOMOR=8720154396
+BANK_ATAS_NAMA="Ahmad Firmansyah"
 ```
 
 Selama ketiga isian rekening kosong, halaman pembayaran meminta pelanggan menghubungi admin.
@@ -124,7 +122,6 @@ php artisan storage:link
 ```bash
 php artisan serve
 ```
-*(Jika perlu membangun atau memantau aset `resources/css/app.css`, jalankan `npm run dev` di terminal terpisah. Sebagian besar tampilan utama menggunakan berkas statis `public/css/bersihin.css`.)*
 
 Buka browser dan akses: **[http://localhost:8000](http://localhost:8000)**
 
@@ -143,13 +140,16 @@ Skema relasional di PostgreSQL terdiri dari tabel utama berikut:
 
 ## Akun Demo / Testing
 
-Setelah menjalankan `php artisan migrate:fresh --seed`, akun berikut siap dipakai:
+Setelah menjalankan `php artisan migrate:fresh --seed`, akun, pesanan, pembayaran, dan ulasan siap dipakai:
 
 | Role | Email | Kata Sandi | Keterangan |
 |---|---|---|---|
 | **Admin** | `admin@bersihin.id` | `password` | Akses penuh dashboard admin |
 | **Petugas** | `petugas@bersihin.id` | `password` | Status telah diverifikasi |
+| **Petugas** | `andi@bersihin.id` | `password` | Menunggu verifikasi |
 | **Pelanggan** | `pelanggan@bersihin.id` | `password` | Akun pelanggan aktif |
+| **Pelanggan** | `nadia@bersihin.id` | `password` | Punya pesanan di berbagai status |
+| **Pelanggan** | `rina@bersihin.id` | `password` | Pembayaran ditolak |
 
 ---
 

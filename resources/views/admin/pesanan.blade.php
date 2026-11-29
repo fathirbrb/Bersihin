@@ -34,33 +34,21 @@
                             <td data-label="#" class="angka">{{ $item->id }}</td>
                             <td data-label="Paket">{{ $item->paketLayanan->nama_paket ?? '-' }}</td>
                             <td data-label="Pelanggan">{{ $item->pelanggan->nama ?? '-' }}</td>
-                            <td data-label="Petugas" @if(!$item->petugas) style="color:var(--tinta-2);" @endif>{{ $item->petugas->nama ?? '-' }}</td>
+                            <td data-label="Petugas" class="{{ $item->petugas ? '' : 'redup' }}">{{ $item->petugas->nama ?? '-' }}</td>
                             <td data-label="Jadwal" class="angka">
-                                {{ $item->tanggal ? $item->tanggal->translatedFormat('d M') : '-' }} · {{ str_replace(':', '.', substr($item->jam_mulai, 0, 5)) }}
+                                {{ $item->tanggal->translatedFormat('d M') }} · {{ $item->jam_tampil }}
                             </td>
                             <td data-label="Alamat">{{ $item->alamat }}</td>
                             <td data-label="Total" class="kanan harga">Rp{{ number_format($item->total_harga, 0, ',', '.') }}</td>
                             <td data-label="Status">
-                                @if($item->status === 'menunggu')
-                                    <span class="status s-tunggu"><span class="m" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>Menunggu</span>
-                                @elseif($item->status === 'diterima')
-                                    <span class="status s-jalan"><span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Diterima</span>
-                                @elseif($item->status === 'dikerjakan')
-                                    <span class="status s-jalan"><span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Dikerjakan</span>
-                                @elseif($item->status === 'selesai')
-                                    <span class="status s-beres"><span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Selesai</span>
-                                @elseif($item->status === 'dibatalkan')
-                                    <span class="status s-batal">Dibatalkan</span>
-                                @else
-                                    <span class="status s-netral">{{ ucfirst($item->status) }}</span>
-                                @endif
+                                @include('partials.status', ['pesanan' => $item])
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
-        <div class="kosong" id="tabel-kosong" hidden style="padding:28px 20px;">
+        <div class="kosong kosong-ringkas" id="tabel-kosong" hidden>
             <b>Tidak ada pesanan di status ini</b>
         </div>
     @endif

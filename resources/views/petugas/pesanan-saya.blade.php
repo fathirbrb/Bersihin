@@ -24,17 +24,17 @@
         {{-- Pesanan yang masih harus dikerjakan --}}
         <h2 class="bagian">Sedang jalan</h2>
         @if($berjalan->isEmpty())
-            <p style="color:var(--tinta-2);">Tidak ada kerjaan yang sedang berjalan.</p>
+            <p class="redup">Tidak ada kerjaan yang sedang berjalan.</p>
         @else
             <div class="daftar">
                 @foreach($berjalan as $item)
                     <a href="{{ route('petugas.pesanan.show', $item->id) }}" class="baris">
                         <span>
                             <span class="judul-baris">{{ $item->paketLayanan->nama_paket ?? '-' }}</span>
-                            <span class="sub-baris angka">{{ $item->tanggal->translatedFormat('D, d M') }} · {{ str_replace(':', '.', substr($item->jam_mulai, 0, 5)) }}</span>
+                            <span class="sub-baris angka">{{ $item->tanggal->translatedFormat('D, d M') }} · {{ $item->jam_tampil }}</span>
                             <span class="sub-baris">{{ $item->alamat }}</span>
                         </span>
-                        @include('petugas.partials.status', ['status' => $item->status])
+                        @include('partials.status', ['pesanan' => $item])
                     </a>
                 @endforeach
             </div>
@@ -49,7 +49,7 @@
                             <span class="judul-baris">{{ $item->paketLayanan->nama_paket ?? '-' }}</span>
                             <span class="sub-baris angka">{{ $item->tanggal->translatedFormat('D, d M Y') }} · {{ $item->pelanggan->nama ?? '-' }}</span>
                         </span>
-                        @include('petugas.partials.status', ['status' => $item->status])
+                        @include('partials.status', ['pesanan' => $item])
                     </a>
                 @endforeach
             </div>

@@ -44,7 +44,7 @@ class AuthController extends Controller
                 ->withErrors(['email' => "Terlalu banyak percobaan. Coba lagi dalam {$detik} detik."]);
         }
 
-        if (!Auth::attempt($kredensial, $request->boolean('ingat_saya'))) {
+        if (!Auth::attempt($kredensial, $request->boolean('remember'))) {
             RateLimiter::hit($kunci, 60);
 
             return back()

@@ -18,7 +18,7 @@
     </div>
 @else
     @if($belumDiulas->isNotEmpty())
-        <h2 class="bagian" style="margin-top:8px;">Belum diulas</h2>
+        <h2 class="bagian bagian-awal">Belum diulas</h2>
         <div class="daftar">
             @foreach($belumDiulas as $item)
                 <div class="baris">
@@ -33,29 +33,32 @@
     @endif
 
     @if($sudahDiulas->isNotEmpty())
-        <h2 class="bagian" style="{{ $belumDiulas->isEmpty() ? 'margin-top:8px;' : '' }}">Sudah diulas</h2>
+        <h2 class="bagian {{ $belumDiulas->isEmpty() ? 'bagian-awal' : '' }}">Sudah diulas</h2>
         @foreach($sudahDiulas as $item)
             <div class="kartu">
                 <div class="atas">
                     <p class="paket">{{ $item->pesanan->paketLayanan->nama_paket ?? 'Layanan' }} · {{ $item->pesanan->tanggal->translatedFormat('l, d F') }}</p>
-                    <button type="button" class="btn btn-teks bahaya" onclick="document.getElementById('dialog-hapus-{{ $item->id }}').showModal()" style="min-height:32px;padding:0 6px;">Hapus</button>
+                    <button type="button" class="btn btn-teks bahaya hapus-ulasan" data-buka="dialog-hapus-{{ $item->id }}">Hapus</button>
                 </div>
-                <div style="margin-top:4px;">
+                <div class="atas-4">
                     <span class="status s-beres">Rating {{ $item->rating }}/5</span>
                 </div>
                 @if($item->komentar)
-                    <p style="margin-top:10px;">{{ $item->komentar }}</p>
+                    <p class="atas-10">{{ $item->komentar }}</p>
                 @endif
-                <p class="sub-baris" style="margin-top:10px;">Dikerjakan oleh {{ $item->pesanan->petugas->nama ?? 'Petugas' }}</p>
+                <p class="sub-baris atas-10">Dikerjakan oleh {{ $item->pesanan->petugas->nama ?? 'Petugas' }}</p>
             </div>
+        @endforeach
 
+        {{-- Dialog terpisah agar kartu berjarak --}}
+        @foreach($sudahDiulas as $item)
             <dialog id="dialog-hapus-{{ $item->id }}" aria-labelledby="judul-hapus-{{ $item->id }}">
                 <h2 id="judul-hapus-{{ $item->id }}">Hapus ulasan ini?</h2>
                 <p>Ulasan yang dihapus tidak bisa dikembalikan.</p>
                 <form action="{{ route('pelanggan.ulasan.destroy', $item->id) }}" method="POST" class="aksi">
                     @csrf
                     @method('DELETE')
-                    <button type="button" class="btn btn-teks" onclick="document.getElementById('dialog-hapus-{{ $item->id }}').close()">Tidak jadi</button>
+                    <button type="button" class="btn btn-teks" data-tutup>Tidak jadi</button>
                     <button type="submit" class="btn btn-bahaya btn-kecil">Ya, hapus</button>
                 </form>
             </dialog>
