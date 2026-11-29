@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Alias 'role' untuk middleware EnsureRole (menggantikan cekPetugas/cekPelanggan di controller)
+        // Alias role untuk EnsureRole
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);

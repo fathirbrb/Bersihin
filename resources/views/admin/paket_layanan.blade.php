@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Paket')
+@section('galat-di-isian', 'ya')
 
 @section('content')
     <div class="kepala">
@@ -48,28 +49,36 @@
         </div>
     @endif
 
-    <dialog id="dialog-paket" aria-labelledby="judul-paket">
+    {{-- Paket yang gagal disimpan --}}
+    @php $gagal = $errors->any() ? $paketLayanan->firstWhere('id', (int) old('_paket_id')) : null; @endphp
+
+    <dialog id="dialog-paket" aria-labelledby="judul-paket" @if($gagal) data-langsung-buka @endif>
         <h2 id="judul-paket">Ubah paket</h2>
         <p>Harga baru berlaku untuk pesanan baru.</p>
-        <form action="" method="POST" id="form-paket">
+        <form action="{{ $gagal ? route('admin.paket.update', $gagal->id) : '' }}" method="POST" id="form-paket">
             @csrf
             @method('PUT')
-            <div class="isian">
+            <input type="hidden" name="_paket_id" value="{{ $gagal?->id }}">
+            <div class="isian @error('nama_paket') isian-salah @enderror">
                 <label for="nama_paket">Nama paket</label>
-                <input type="text" id="nama_paket" name="nama_paket" required>
+                <input type="text" id="nama_paket" name="nama_paket" value="{{ old('nama_paket') }}" required>
+                @error('nama_paket') <p class="galat">{{ $message }}</p> @enderror
             </div>
-            <div class="isian">
+            <div class="isian @error('deskripsi') isian-salah @enderror">
                 <label for="deskripsi">Deskripsi</label>
-                <textarea id="deskripsi" name="deskripsi" rows="3" required></textarea>
+                <textarea id="deskripsi" name="deskripsi" rows="3" required>{{ old('deskripsi') }}</textarea>
+                @error('deskripsi') <p class="galat">{{ $message }}</p> @enderror
             </div>
             <div class="isian-dua">
-                <div class="isian">
+                <div class="isian @error('harga') isian-salah @enderror">
                     <label for="harga">Harga (Rp)</label>
-                    <input type="number" id="harga" name="harga" min="0" step="1000" inputmode="numeric" required>
+                    <input type="number" id="harga" name="harga" value="{{ old('harga') }}" min="0" step="1000" inputmode="numeric" required>
+                    @error('harga') <p class="galat">{{ $message }}</p> @enderror
                 </div>
-                <div class="isian">
+                <div class="isian @error('estimasi_durasi_jam') isian-salah @enderror">
                     <label for="estimasi_durasi_jam">Durasi (jam)</label>
-                    <input type="number" id="estimasi_durasi_jam" name="estimasi_durasi_jam" min="1" inputmode="numeric" required>
+                    <input type="number" id="estimasi_durasi_jam" name="estimasi_durasi_jam" value="{{ old('estimasi_durasi_jam') }}" min="1" inputmode="numeric" required>
+                    @error('estimasi_durasi_jam') <p class="galat">{{ $message }}</p> @enderror
                 </div>
             </div>
             <div class="aksi">
@@ -82,48 +91,21 @@
 
 @push('scripts')
 <script>
-    document.querySelectorAll('[data-buka]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const dialog = document.getElementById(btn.dataset.buka);
-            if (dialog) dialog.showModal();
-        });
-    });
-
-    document.querySelectorAll('[data-tutup]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const dialog = btn.closest('dialog');
-            if (dialog) dialog.close();
-        });
-    });
-
+    // Isi form sesuai paket yang diklik
+    const formPaket = document.getElementById('form-paket');
     document.querySelectorAll('[data-paket]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const p = JSON.parse(btn.dataset.paket);
-            const f = document.getElementById('form-paket');
-            if (f) {
-                f.action = p.update_url;
-                if (f.elements['nama_paket']) f.elements['nama_paket'].value = p.nama_paket;
-                if (f.elements['deskripsi']) f.elements['deskripsi'].value = p.deskripsi;
-                if (f.elements['harga']) f.elements['harga'].value = p.harga;
-                if (f.elements['estimasi_durasi_jam']) f.elements['estimasi_durasi_jam'].value = p.estimasi_durasi_jam;
-            }
+            formPaket.action = p.update_url;
+            formPaket.elements['_paket_id'].value = p.id;
+            ['nama_paket', 'deskripsi', 'harga', 'estimasi_durasi_jam'].forEach((nama) => {
+                formPaket.elements[nama].value = p[nama];
+            });
+            formPaket.querySelectorAll('.galat').forEach((el) => el.remove());
+            formPaket.querySelectorAll('.isian-salah').forEach((el) => el.classList.remove('isian-salah'));
         });
     });
 
-    // Close dialog when clicking backdrop
-    const dialogPaket = document.getElementById('dialog-paket');
-    if (dialogPaket) {
-        dialogPaket.addEventListener('click', (e) => {
-            const rect = dialogPaket.getBoundingClientRect();
-            if (
-                e.clientX < rect.left ||
-                e.clientX > rect.right ||
-                e.clientY < rect.top ||
-                e.clientY > rect.bottom
-            ) {
-                dialogPaket.close();
-            }
-        });
-    }
+    document.querySelector('dialog[data-langsung-buka]')?.showModal();
 </script>
 @endpush

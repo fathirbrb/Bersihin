@@ -13,10 +13,10 @@
         <legend>Daftar sebagai</legend>
         <div class="segmen">
             <label class="opsi">
-                <input type="radio" name="role" value="pelanggan" {{ old('role', 'pelanggan') === 'pelanggan' ? 'checked' : '' }} onchange="toggleRole(false)"> Pelanggan
+                <input type="radio" name="role" value="pelanggan" {{ old('role', 'pelanggan') === 'pelanggan' ? 'checked' : '' }}> Pelanggan
             </label>
             <label class="opsi">
-                <input type="radio" name="role" value="petugas" id="peran-petugas" {{ old('role') === 'petugas' ? 'checked' : '' }} onchange="toggleRole(true)"> Petugas
+                <input type="radio" name="role" value="petugas" id="peran-petugas" {{ old('role') === 'petugas' ? 'checked' : '' }}> Petugas
             </label>
         </div>
     </fieldset>
@@ -70,12 +70,9 @@
 
 @push('scripts')
 <script>
-    function toggleRole(isPetugas) {
-        const info = document.getElementById('catatan-petugas');
-        if (info) {
-            info.hidden = !isPetugas;
-        }
-    }
+    document.querySelectorAll('input[name=role]').forEach((r) => r.addEventListener('change', () => {
+        document.getElementById('catatan-petugas').hidden = r.value !== 'petugas';
+    }));
 </script>
 @endpush
 @endsection

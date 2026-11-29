@@ -29,7 +29,7 @@ class PelangganPesananController extends Controller
 
     public function index(): View
     {
-        $pesanan = Pesanan::with(['paketLayanan', 'petugas', 'ulasan'])
+        $pesanan = Pesanan::with('paketLayanan')
             ->where('pelanggan_id', Auth::id())
             ->latest('tanggal')
             ->latest('jam_mulai')

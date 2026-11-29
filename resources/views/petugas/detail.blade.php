@@ -4,25 +4,22 @@
 
 @section('content')
     @php
-        $durasi = $pesanan->durasi_jam;
-        $mulai = str_replace(':', '.', substr($pesanan->jam_mulai, 0, 5));
-        $selesai = \Carbon\Carbon::parse($pesanan->jam_mulai)->addHours($durasi)->format('H.i');
         $milikSaya = $pesanan->petugas_id == Auth::id();
     @endphp
 
     <div class="kepala kepala-baris">
         <div>
             <h1>{{ $pesanan->paketLayanan->nama_paket ?? 'Pesanan' }}</h1>
-            <p class="angka">{{ $pesanan->tanggal->translatedFormat('l, d F') }} · {{ $mulai }} sampai {{ $selesai }}</p>
+            <p class="angka">{{ $pesanan->tanggal->translatedFormat('l, d F') }} · {{ $pesanan->jam_tampil }} sampai {{ $pesanan->jam_selesai }}</p>
         </div>
         <a href="{{ $milikSaya ? route('petugas.pesanan-saya') : route('petugas.pesanan-masuk') }}" class="btn btn-teks">Kembali</a>
     </div>
 
     <div class="kartu kartu-fokus">
         @if($pesanan->status == 'dibatalkan')
-            @include('petugas.partials.status', ['status' => $pesanan->status])
+            @include('partials.status')
         @else
-            @include('petugas.partials.level', ['status' => $pesanan->status])
+            @include('partials.level', ['teksLangkah' => $pesanan->status == 'selesai' ? 'Beres' : null])
         @endif
 
         <dl class="info">
@@ -41,21 +38,25 @@
 
         {{-- Satu aksi utama sesuai status --}}
         @if($pesanan->status == 'menunggu' && $pesanan->petugas_id == null)
-            <form action="{{ route('petugas.pesanan.terima', $pesanan->id) }}" method="POST" onsubmit="return confirm('Ambil pesanan ini?')">
-                @csrf
-                <button type="submit" class="btn btn-utama btn-penuh">Ambil pesanan ini</button>
-            </form>
+            <button type="button" class="btn btn-utama btn-penuh" data-buka="dialog-ambil-{{ $pesanan->id }}">Ambil pesanan ini</button>
+            @include('petugas.partials.dialog-ambil')
         @elseif($pesanan->status == 'diterima' && $milikSaya)
             <form action="{{ route('petugas.pesanan.kerjakan', $pesanan->id) }}" method="POST">
                 @csrf
                 <button type="submit" class="btn btn-utama btn-penuh">Aku sudah sampai</button>
             </form>
-            <p class="sub-baris" style="margin-top:8px;text-align:center;">Tekan begitu kamu tiba di lokasi.</p>
+            <p class="sub-baris atas-8 tengah">Tekan begitu kamu tiba di lokasi.</p>
         @elseif($pesanan->status == 'dikerjakan' && $milikSaya)
-            <form action="{{ route('petugas.pesanan.selesai', $pesanan->id) }}" method="POST" onsubmit="return confirm('Pesanan ini sudah beres?')">
-                @csrf
-                <button type="submit" class="btn btn-utama btn-penuh">Tandai beres</button>
-            </form>
+            <button type="button" class="btn btn-utama btn-penuh" data-buka="dialog-beres">Tandai beres</button>
+            <dialog id="dialog-beres" aria-labelledby="judul-beres">
+                <h2 id="judul-beres">Pesanan ini sudah beres?</h2>
+                <p>{{ $pesanan->paketLayanan->nama_paket ?? 'Pesanan' }} untuk {{ $pesanan->pelanggan->nama ?? '-' }}.</p>
+                <form action="{{ route('petugas.pesanan.selesai', $pesanan->id) }}" method="POST" class="aksi">
+                    @csrf
+                    <button type="button" class="btn btn-teks" data-tutup>Tidak jadi</button>
+                    <button type="submit" class="btn btn-utama btn-kecil">Ya, sudah beres</button>
+                </form>
+            </dialog>
         @endif
     </div>
 
@@ -88,10 +89,10 @@
     @if($pesanan->status == 'selesai')
         <h2 class="bagian">Ulasan pelanggan</h2>
         <div class="daftar">
-            <div class="baris" style="display:block;">
+            <div class="baris baris-blok">
                 @if($pesanan->ulasan)
                     <p><span class="bintang" aria-hidden="true">{{ str_repeat('★', $pesanan->ulasan->rating) }}{{ str_repeat('☆', 5 - $pesanan->ulasan->rating) }}</span> <b>{{ $pesanan->ulasan->rating }}/5</b></p>
-                    <p style="margin-top:4px;">{{ $pesanan->ulasan->komentar ?: 'Tanpa komentar.' }}</p>
+                    <p class="atas-4">{{ $pesanan->ulasan->komentar ?: 'Tanpa komentar.' }}</p>
                 @else
                     <p class="sub-baris">Pelanggan belum memberi ulasan.</p>
                 @endif

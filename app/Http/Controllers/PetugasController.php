@@ -59,7 +59,7 @@ class PetugasController extends Controller
                 ->with('error', 'Akunmu lagi dicek admin. Begitu beres, kamu bisa ambil pesanan.');
         }
 
-        $pesanan = Pesanan::with(['pelanggan', 'paketLayanan'])
+        $pesanan = Pesanan::with('paketLayanan')
             ->where('status', 'menunggu')
             ->whereNull('petugas_id')
             ->orderBy('tanggal')
@@ -104,7 +104,7 @@ class PetugasController extends Controller
             return redirect()->back()->with('error', 'Akunmu lagi dicek admin. Begitu beres, kamu bisa ambil pesanan.');
         }
 
-        $pesanan = Pesanan::with('paketLayanan')->findOrFail($id);
+        $pesanan = Pesanan::findOrFail($id);
 
         if ($pesanan->status != 'menunggu' || $pesanan->petugas_id != null) {
             return redirect()->back()->with('error', 'Pesanan ini sudah diambil petugas lain.');
@@ -124,7 +124,7 @@ class PetugasController extends Controller
             return redirect()->back()->with('error', 'Pesanan ini sudah diambil petugas lain.');
         }
 
-        $jadwal = $pesanan->tanggal->translatedFormat('l, d F') . ' jam ' . str_replace(':', '.', substr($pesanan->jam_mulai, 0, 5));
+        $jadwal = $pesanan->tanggal->translatedFormat('l, d F') . ' jam ' . $pesanan->jam_tampil;
 
         return redirect()->route('petugas.pesanan.show', $pesanan->id)
             ->with('success', 'Pesanan kamu ambil. Datang ' . $jadwal . '.');

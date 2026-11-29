@@ -1,4 +1,4 @@
-/* Token warna dan ukuran, sama dengan layout petugas */
+/* Token warna dan ukuran */
 :root {
     --ember: #2453D8;
     --ember-tua: #1A3FAE;
@@ -42,7 +42,7 @@ a { color: var(--ember); text-underline-offset: 3px; }
 .nama { font-size: 14px; color: var(--tinta-2); }
 
 /* Ikon profil di bar atas */
-.avatar { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ember-muda); color: var(--ember-tua); overflow: hidden; transition: box-shadow 140ms var(--keluar); }
+.avatar { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ember-muda); color: var(--ember-tua); overflow: hidden; transition: box-shadow 140ms var(--keluar); text-decoration: none; }
 .avatar svg { width: 24px; height: 24px; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar:hover, .avatar[aria-current=page] { box-shadow: 0 0 0 2px var(--keramik), 0 0 0 4px var(--ember); }
@@ -82,7 +82,8 @@ main.sempit > * { max-width: 640px; }
 .dua-kolom > :first-child > .bagian:first-child { margin-top: 8px; }
 @media (min-width: 860px) {
     .dua-kolom { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-    .dua-kolom > * > .bagian:first-child { margin-top: 0; }
+    .dua-kolom > * > .bagian:first-child,
+    .dua-kolom > :first-child > .bagian:first-child { margin-top: 0; }
 }
 .kepala { margin-bottom: 20px; }
 .kepala h1 { font-size: 33px; line-height: 1.15; letter-spacing: -.02em; }
@@ -132,6 +133,8 @@ h2.bagian { font-size: 19px; letter-spacing: -.01em; margin: 32px 0 12px; }
 .info dt { color: var(--tinta-2); }
 .info dd { font-weight: 500; overflow-wrap: anywhere; }
 .aksi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.aksi-tumpuk { display: grid; gap: 4px; justify-items: center; }
+.aksi-tumpuk form { width: 100%; }
 
 .daftar { background: var(--lantai); border-radius: var(--r-kartu); padding: 4px 20px; }
 .baris { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; text-decoration: none; color: inherit; }
@@ -159,7 +162,6 @@ a.baris:hover .judul-baris { color: var(--ember); }
 .s-jalan { background: var(--ember-muda); color: var(--ember-tua); }
 .s-beres { background: var(--ember); color: #fff; }
 .s-batal { background: var(--bahaya-muda); color: var(--bahaya); }
-.s-netral { background: var(--isian); color: var(--tinta-2); }
 
 /* Progres pesanan seperti air di ember */
 .level .tabung { height: 12px; border-radius: 6px; background: var(--keramik); overflow: hidden; }
@@ -171,8 +173,10 @@ a.baris:hover .judul-baris { color: var(--ember); }
 .isian { display: grid; gap: 6px; margin-bottom: 18px; }
 .isian > label, .judul-isian { font-size: 15px; font-weight: 500; }
 .isian .bantu { font-size: 13px; color: var(--tinta-2); }
-.isian .galat { font-size: 14px; color: var(--bahaya); }
-.isian-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.galat, .isian .galat { font-size: 14px; color: var(--bahaya); }
+.isian .galat { margin: 0; }
+fieldset.isian { border: none; }
+.isian-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
 input[type=text], input[type=email], input[type=password], input[type=tel], input[type=date], input[type=time], input[type=number], input[type=file], textarea, select {
     width: 100%; min-height: 52px; padding: 12px 16px; border: 1.5px solid transparent; border-radius: var(--r-kontrol);
     background: var(--isian); color: var(--tinta); font: inherit; font-size: 16px;
@@ -227,6 +231,7 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 500; border
 .tabel th:first-child, .tabel td:first-child { padding-left: 20px; }
 .tabel th:last-child, .tabel td:last-child { padding-right: 20px; }
 .tabel .kanan { text-align: right; }
+.tabel td.angka { white-space: nowrap; }
 .tabel .aksi { flex-wrap: nowrap; justify-content: flex-end; }
 .tabel tr.sorot td { background: rgba(255, 244, 214, .55); }
 
@@ -259,6 +264,8 @@ dialog::backdrop { background: rgba(16, 24, 58, .45); }
 dialog h2 { font-size: 21px; letter-spacing: -.01em; margin-bottom: 4px; }
 dialog p { color: var(--tinta-2); margin-bottom: 18px; }
 dialog .aksi { justify-content: flex-end; margin-top: 8px; }
+.bukti-wadah { aspect-ratio: 3 / 4; max-height: 56vh; background: var(--lantai); border-radius: var(--r-kontrol); display: grid; place-items: center; color: var(--tinta-2); font-size: 15px; overflow: hidden; }
+.bukti-wadah img { width: 100%; height: 100%; object-fit: contain; }
 
 /* Halaman masuk & daftar */
 .auth { max-width: none; margin: 0; min-height: 100dvh; display: grid; align-content: center; padding: 32px 20px; background: var(--lantai); }
@@ -313,3 +320,30 @@ dialog .aksi { justify-content: flex-end; margin-top: 8px; }
     .admin .bar-isi > nav { margin-left: 0; width: 100%; order: 3; }
     .admin .bar-isi > .avatar { margin-left: auto; }
 }
+
+/* Varian untuk satu elemen */
+h2.bagian-awal { margin-top: 8px; }
+.judul-bagian { margin: 32px 0 12px; }
+.judul-bagian h2.bagian { margin: 0; }
+.kosong-ringkas { padding: 28px 20px; }
+.kosong-ringkas span { margin-bottom: 0; }
+.opsi-harga { flex: none; text-align: right; }
+.opsi-harga .harga { display: block; }
+.baris-blok { display: block; }
+.hapus-ulasan { margin: -6px 0; padding: 0 6px; }
+
+/* Utilitas teks dan jarak */
+.redup { color: var(--tinta-2); }
+.tegas { color: var(--tinta); }
+.sedang { font-weight: 500; }
+.kapital { text-transform: capitalize; }
+.sejajar { display: inline; }
+.tengah { text-align: center; }
+.rata-kiri { margin-left: -10px; }
+.atas-4 { margin-top: 4px; }
+.atas-8 { margin-top: 8px; }
+.atas-10 { margin-top: 10px; }
+.atas-12 { margin-top: 12px; }
+.atas-16 { margin-top: 16px; }
+.atas-40 { margin-top: 40px; }
+.bawah-12 { margin-bottom: 12px; }

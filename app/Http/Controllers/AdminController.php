@@ -8,7 +8,6 @@ use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -60,9 +59,7 @@ class AdminController extends Controller
     // Profil Admin
     public function profil()
     {
-        $user = Auth::user();
-
-        return view('admin.profil', compact('user'));
+        return view('admin.profil');
     }
 
     public function updateProfil(Request $request)
@@ -133,7 +130,7 @@ class AdminController extends Controller
     // Daftar seluruh pesanan
     public function indexPesanan()
     {
-        $pesanan = Pesanan::with(['pelanggan', 'petugas', 'paketLayanan', 'pembayaran', 'ulasan'])
+        $pesanan = Pesanan::with(['pelanggan', 'petugas', 'paketLayanan'])
             ->latest()
             ->get();
 

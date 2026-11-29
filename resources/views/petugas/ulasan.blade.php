@@ -19,10 +19,10 @@
     @else
         <div class="daftar">
             @foreach($ulasan as $item)
-                <div class="baris" style="display:block;">
+                <div class="baris baris-blok">
                     <p><span class="bintang" aria-hidden="true">{{ str_repeat('★', $item->rating) }}{{ str_repeat('☆', 5 - $item->rating) }}</span> <b>{{ $item->rating }}/5</b></p>
-                    <p style="margin-top:4px;">{{ $item->komentar ?: 'Tanpa komentar.' }}</p>
-                    <p class="sub-baris" style="margin-top:4px;">{{ $item->pesanan->paketLayanan->nama_paket ?? '-' }} · {{ $item->pesanan->pelanggan->nama ?? '-' }} · {{ $item->pesanan->tanggal->translatedFormat('d M Y') }}</p>
+                    <p class="atas-4">{{ $item->komentar ?: 'Tanpa komentar.' }}</p>
+                    <p class="sub-baris atas-4">{{ $item->pesanan->paketLayanan->nama_paket ?? '-' }} · {{ $item->pesanan->pelanggan->nama ?? '-' }} · {{ $item->pesanan->tanggal->translatedFormat('d M Y') }}</p>
                 </div>
             @endforeach
         </div>

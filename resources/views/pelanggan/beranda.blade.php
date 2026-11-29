@@ -12,44 +12,12 @@
     <section>
         <h2 class="bagian">Lagi jalan</h2>
         @if($pesananAktif)
-            @php
-                $statusLabel = match($pesananAktif->status) {
-                    'menunggu' => 'Menunggu',
-                    'diterima' => 'Diterima',
-                    'dikerjakan' => 'Dikerjakan',
-                    default => ucfirst($pesananAktif->status),
-                };
-
-                $step = match($pesananAktif->status) {
-                    'menunggu' => 1,
-                    'diterima' => 2,
-                    'dikerjakan' => 3,
-                    default => 1,
-                };
-
-                $stepText = match($pesananAktif->status) {
-                    'menunggu' => 'Menunggu petugas',
-                    'diterima' => 'Diterima, belum mulai',
-                    'dikerjakan' => 'Sedang dikerjakan',
-                    default => $statusLabel,
-                };
-
-                $percent = $step * 25;
-            @endphp
             <div class="kartu kartu-fokus">
                 <div class="atas">
                     <p class="paket">{{ $pesananAktif->paketLayanan->nama_paket ?? 'Layanan' }} · {{ $pesananAktif->durasi_jam }} jam</p>
-                    <span class="status s-jalan">
-                        <span class="m" aria-hidden="true">
-                            <i class="{{ $step >= 1 ? 'on' : '' }}"></i>
-                            <i class="{{ $step >= 2 ? 'on' : '' }}"></i>
-                            <i class="{{ $step >= 3 ? 'on' : '' }}"></i>
-                            <i class="{{ $step >= 4 ? 'on' : '' }}"></i>
-                        </span>
-                        {{ $statusLabel }}
-                    </span>
+                    @include('partials.status', ['pesanan' => $pesananAktif, 'kelasChip' => 's-jalan'])
                 </div>
-                <p class="jam">{{ substr($pesananAktif->jam_mulai, 0, 5) }}</p>
+                <p class="jam">{{ $pesananAktif->jam_tampil }}</p>
                 <p class="tgl">{{ $pesananAktif->tanggal->translatedFormat('l, d F') }}</p>
                 <dl class="info">
                     <dt>Alamat</dt>
@@ -69,19 +37,11 @@
                         @endif
                     </dd>
                 </dl>
-                <div class="level">
-                    <div class="tabung" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="{{ $step }}" aria-label="Progres pesanan">
-                        <span style="width:{{ $percent }}%"></span>
-                    </div>
-                    <div class="label">
-                        <b>{{ $stepText }}</b>
-                        <span>Langkah {{ $step }} dari 4</span>
-                    </div>
-                </div>
+                @include('partials.level', ['pesanan' => $pesananAktif])
                 <div class="aksi-dua">
                     <a href="{{ route('pelanggan.pesanan.show', $pesananAktif->id) }}" class="btn btn-kedua">Detail</a>
-                    @if(!$pesananAktif->pembayaran)
-                        <a href="{{ route('pelanggan.pesanan.show', $pesananAktif->id) }}#bayar" class="btn btn-utama">Bayar</a>
+                    @if(!$pesananAktif->pembayaran || $pesananAktif->pembayaran->status === 'ditolak')
+                        <a href="{{ route('pelanggan.pesanan.show', $pesananAktif->id) }}#bayar" class="btn btn-utama">{{ $pesananAktif->pembayaran ? 'Bayar ulang' : 'Bayar' }}</a>
                     @endif
                 </div>
             </div>

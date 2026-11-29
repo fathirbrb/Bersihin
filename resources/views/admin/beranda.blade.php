@@ -8,7 +8,7 @@
         <p>{{ now()->translatedFormat('l, d F Y') }}</p>
     </div>
 
-    <h2 class="bagian" style="margin-top:8px;">Perlu dicek</h2>
+    <h2 class="bagian bagian-awal">Perlu dicek</h2>
 
     @if($pembayaranMenungguCount > 0 || $petugasMenungguCount > 0)
         <div class="daftar">
@@ -37,21 +37,21 @@
             @endif
         </div>
     @else
-        <div class="kosong" style="padding:28px 20px;">
+        <div class="kosong kosong-ringkas">
             <b>Semua sudah dicek</b>
-            <span style="margin-bottom:0;">Tidak ada pembayaran atau petugas yang menunggu.</span>
+            <span>Tidak ada pembayaran atau petugas yang menunggu.</span>
         </div>
     @endif
 
-    <div class="kepala-baris" style="margin:32px 0 12px;">
-        <h2 class="bagian" style="margin:0;">Pesanan terbaru</h2>
+    <div class="kepala-baris judul-bagian">
+        <h2 class="bagian">Pesanan terbaru</h2>
         <a href="{{ route('admin.pesanan.index') }}" class="btn btn-teks">Semua pesanan</a>
     </div>
 
     @if($pesananTerbaru->isEmpty())
-        <div class="kosong" style="padding:28px 20px;">
+        <div class="kosong kosong-ringkas">
             <b>Belum ada pesanan</b>
-            <span style="margin-bottom:0;">Pesanan terbaru akan muncul di sini.</span>
+            <span>Pesanan terbaru akan muncul di sini.</span>
         </div>
     @else
         <div class="tabel-wadah">
@@ -65,25 +65,13 @@
                             <td data-label="#" class="angka">{{ $p->id }}</td>
                             <td data-label="Paket">{{ $p->paketLayanan->nama_paket ?? '-' }}</td>
                             <td data-label="Pelanggan">{{ $p->pelanggan->nama ?? '-' }}</td>
-                            <td data-label="Petugas" @if(!$p->petugas) style="color:var(--tinta-2);" @endif>{{ $p->petugas->nama ?? '-' }}</td>
+                            <td data-label="Petugas" class="{{ $p->petugas ? '' : 'redup' }}">{{ $p->petugas->nama ?? '-' }}</td>
                             <td data-label="Jadwal" class="angka">
-                                {{ $p->tanggal ? $p->tanggal->translatedFormat('d M') : '-' }} · {{ str_replace(':', '.', substr($p->jam_mulai, 0, 5)) }}
+                                {{ $p->tanggal->translatedFormat('d M') }} · {{ $p->jam_tampil }}
                             </td>
                             <td data-label="Total" class="kanan harga">Rp{{ number_format($p->total_harga, 0, ',', '.') }}</td>
                             <td data-label="Status">
-                                @if($p->status === 'menunggu')
-                                    <span class="status s-tunggu"><span class="m" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>Menunggu</span>
-                                @elseif($p->status === 'diterima')
-                                    <span class="status s-jalan"><span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Diterima</span>
-                                @elseif($p->status === 'dikerjakan')
-                                    <span class="status s-jalan"><span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Dikerjakan</span>
-                                @elseif($p->status === 'selesai')
-                                    <span class="status s-beres"><span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Selesai</span>
-                                @elseif($p->status === 'dibatalkan')
-                                    <span class="status s-batal">Dibatalkan</span>
-                                @else
-                                    <span class="status s-netral">{{ ucfirst($p->status) }}</span>
-                                @endif
+                                @include('partials.status', ['pesanan' => $p])
                             </td>
                         </tr>
                     @endforeach
