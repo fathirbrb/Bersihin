@@ -23,7 +23,7 @@
         <h2 class="bagian">Pesanan</h2>
         <div class="kartu {{ $pesanan->status !== 'dibatalkan' ? 'kartu-fokus' : '' }}">
             @if($pesanan->status === 'dibatalkan')
-                <span class="status s-batal">Dibatalkan</span>
+                @include('partials.status')
             @else
                 @include('partials.level')
             @endif
@@ -45,6 +45,9 @@
         </div>
 
         @if($pesanan->status === 'menunggu')
+            @if($pesanan->jadwalLewat())
+                <div class="pesan pesan-tunggu atas-12" role="status">Jadwalnya sudah lewat. Batalkan lalu pesan lagi.</div>
+            @endif
             <button type="button" class="btn btn-teks bahaya atas-8 rata-kiri" data-buka="dialog-batal">Batalkan pesanan</button>
         @elseif($pesanan->status === 'dibatalkan')
             <a href="{{ route('pelanggan.pesanan.create', ['paket' => $pesanan->paket_layanan_id]) }}" class="btn btn-kedua atas-16">Pesan lagi</a>

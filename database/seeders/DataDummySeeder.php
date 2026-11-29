@@ -35,7 +35,7 @@ class DataDummySeeder extends Seeder
             [$nadia, null, 'Pembersihan Pascarenovasi', -5, '09:00', 'dibatalkan', $kedaton, null, null, null],
             [$budi, $siti, 'Deep Cleaning', -3, '08:00', 'selesai', $rajabasa, null, ['transfer', 'lunas'], null],
             [$nadia, $siti, 'Pembersihan Rutin', 0, '08:00', 'dikerjakan', $kedaton, null, ['tunai', 'menunggu'], null],
-            [$budi, $siti, 'Pembersihan Rutin', 1, '13:00', 'diterima', $rajabasa, 'Pagar hijau, ada kucing di rumah', null, null],
+            [$budi, $siti, 'Pembersihan Rutin', 0, '13:00', 'diterima', $rajabasa, 'Pagar hijau, ada kucing di rumah', null, null],
             [$nadia, null, 'Deep Cleaning', 3, '08:00', 'menunggu', $kedaton, null, ['transfer', 'menunggu'], null],
             [$budi, null, 'Cuci Sofa dan Kasur', 4, '09:00', 'menunggu', $rajabasa, 'Sofa tiga dudukan', null, null],
             [$rina, null, 'Pembersihan Rutin', 6, '10:00', 'menunggu', $wayHalim, null, ['transfer', 'ditolak'], null],

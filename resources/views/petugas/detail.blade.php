@@ -37,15 +37,17 @@
         </dl>
 
         {{-- Satu aksi utama sesuai status --}}
-        @if($pesanan->status == 'menunggu' && $pesanan->petugas_id == null)
+        @if($pesanan->masihTerbuka())
             <button type="button" class="btn btn-utama btn-penuh" data-buka="dialog-ambil-{{ $pesanan->id }}">Ambil pesanan ini</button>
             @include('petugas.partials.dialog-ambil')
-        @elseif($pesanan->status == 'diterima' && $milikSaya)
+        @elseif($pesanan->status == 'diterima' && $milikSaya && $pesanan->jadwalTiba())
             <form action="{{ route('petugas.pesanan.kerjakan', $pesanan->id) }}" method="POST">
                 @csrf
                 <button type="submit" class="btn btn-utama btn-penuh">Aku sudah sampai</button>
             </form>
             <p class="sub-baris atas-8 tengah">Tekan begitu kamu tiba di lokasi.</p>
+        @elseif($pesanan->status == 'diterima' && $milikSaya)
+            <p class="sub-baris tengah">Tombol mulai muncul {{ $pesanan->tanggal->translatedFormat('l, d F') }}.</p>
         @elseif($pesanan->status == 'dikerjakan' && $milikSaya)
             <button type="button" class="btn btn-utama btn-penuh" data-buka="dialog-beres">Tandai beres</button>
             <dialog id="dialog-beres" aria-labelledby="judul-beres">
