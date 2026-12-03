@@ -37,9 +37,9 @@
             @endif
 
             @if($payoutMenungguCount > 0)
-                <a href="{{ route('admin.payout.index') }}" class="baris">
+                <a href="{{ route('admin.pencairan.index') }}" class="baris">
                     <span>
-                        <span class="judul-baris"><span class="angka">{{ $payoutMenungguCount }}</span> pengajuan payout menunggu</span>
+                        <span class="judul-baris"><span class="angka">{{ $payoutMenungguCount }}</span> pencairan menunggu</span>
                         @if($payoutMenungguTerbaru)
                             <span class="sub-baris">{{ $payoutMenungguTerbaru->petugas->nama ?? '-' }}, Rp{{ number_format($payoutMenungguTerbaru->jumlah, 0, ',', '.') }}</span>
                         @endif
@@ -51,7 +51,7 @@
     @else
         <div class="kosong kosong-ringkas">
             <b>Semua sudah dicek</b>
-            <span>Tidak ada pembayaran atau petugas yang menunggu.</span>
+            <span>Tidak ada pembayaran, petugas, atau pencairan yang menunggu.</span>
         </div>
     @endif
 

@@ -269,21 +269,20 @@ class AdminController extends Controller
         return redirect()->back()->with('success', $pesan);
     }
 
-    // Daftar pencairan wallet petugas
-    public function indexPayout()
+    // Daftar pencairan dompet petugas
+    public function indexPencairan()
     {
-        $payouts = Payout::with('petugas')
+        $pencairan = Payout::with('petugas')
             ->orderByRaw("CASE WHEN status = 'menunggu' THEN 0 ELSE 1 END")
             ->latest()
             ->get();
 
-        $payoutMenungguCount = $payouts->where('status', 'menunggu')->count();
-        $minPayout = (int) config('bersihin.wallet.min_payout', 500000);
+        $menungguCount = $pencairan->where('status', 'menunggu')->count();
 
-        return view('admin.payout', compact('payouts', 'payoutMenungguCount', 'minPayout'));
+        return view('admin.pencairan', compact('pencairan', 'menungguCount'));
     }
 
-    public function prosesPayout(Request $request, Payout $payout, WalletService $walletService)
+    public function prosesPencairan(Request $request, Payout $payout, WalletService $walletService)
     {
         $request->validate([
             'status'        => 'required|in:selesai,ditolak',
@@ -297,8 +296,8 @@ class AdminController extends Controller
         }
 
         $pesan = $request->status === 'selesai'
-            ? "Payout #{$payout->id} ditandai selesai dan saldo petugas dipotong."
-            : "Payout #{$payout->id} ditolak.";
+            ? "Pencairan Rp" . number_format($payout->jumlah, 0, ',', '.') . " untuk {$payout->petugas->nama} sudah cair."
+            : "Pencairan {$payout->petugas->nama} ditolak.";
 
         return redirect()->back()->with('success', $pesan);
     }

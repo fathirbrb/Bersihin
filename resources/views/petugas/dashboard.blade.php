@@ -21,16 +21,18 @@
         </div>
     @endif
 
-    {{-- Saldo wallet di atas --}}
+    {{-- Saldo dompet di atas --}}
     <div class="daftar">
-        <a href="{{ route('petugas.wallet') }}" class="baris">
+        <a href="{{ route('petugas.dompet') }}" class="baris">
             <span>
-                <span class="sub-baris">Saldo wallet</span>
+                <span class="sub-baris">Saldo dompet</span>
                 <span class="judul-baris harga">{{ $petugas->saldoTampil() }}</span>
             </span>
             <span class="sub-baris">
-                @if($petugas->saldo_wallet >= $minPayout)
-                    Siap payout
+                @if($adaPencairan)
+                    Pencairan diproses
+                @elseif($petugas->saldo_wallet >= $minPayout)
+                    Siap dicairkan
                 @else
                     Kurang Rp{{ number_format($minPayout - $petugas->saldo_wallet, 0, ',', '.') }} lagi
                 @endif

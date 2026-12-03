@@ -5,7 +5,7 @@
 @section('content')
     <div class="kepala">
         <h1>Pengguna</h1>
-        <p>{{ $users->count() }} terdaftar, {{ $nonaktifCount }} nonaktif (otomatis setelah 30 hari tidak aktif)</p>
+        <p>{{ $users->count() }} terdaftar, {{ $nonaktifCount }} nonaktif</p>
     </div>
 
     <div class="tabel-wadah">

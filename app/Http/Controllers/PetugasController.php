@@ -45,6 +45,7 @@ class PetugasController extends Controller
             ->first();
 
         $minPayout = (int) config('bersihin.wallet.min_payout', 500000);
+        $adaPencairan = Payout::where('petugas_id', $petugas->id)->where('status', 'menunggu')->exists();
 
         return view('petugas.dashboard', compact(
             'petugas',
@@ -53,7 +54,8 @@ class PetugasController extends Controller
             'jumlahDikerjakan',
             'jumlahSelesai',
             'rataRating',
-            'minPayout'
+            'minPayout',
+            'adaPencairan'
         ));
     }
 
@@ -176,8 +178,8 @@ class PetugasController extends Controller
         return redirect()->back()->with('success', 'Mantap, pesanan beres.');
     }
 
-    // Ringkasan saldo dan riwayat wallet petugas
-    public function wallet()
+    // Saldo dan riwayat dompet petugas
+    public function dompet()
     {
         $petugas = Auth::user();
         $minPayout = (int) config('bersihin.wallet.min_payout', 500000);
@@ -194,7 +196,7 @@ class PetugasController extends Controller
 
         $adaMenunggu = $payouts->where('status', 'menunggu')->isNotEmpty();
 
-        return view('petugas.wallet', compact(
+        return view('petugas.dompet', compact(
             'petugas',
             'minPayout',
             'feePersen',
@@ -204,8 +206,8 @@ class PetugasController extends Controller
         ));
     }
 
-    // Ajukan pencairan wallet ke admin
-    public function ajukanPayout(WalletService $walletService)
+    // Ajukan pencairan saldo ke admin
+    public function ajukanPencairan(WalletService $walletService)
     {
         try {
             $walletService->ajukanPayout(Auth::user());
@@ -213,8 +215,8 @@ class PetugasController extends Controller
             return redirect()->back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('petugas.wallet')
-            ->with('success', 'Pengajuan payout dikirim ke admin.');
+        return redirect()->route('petugas.dompet')
+            ->with('success', 'Pengajuan pencairan dikirim ke admin.');
     }
 
     // Ulasan dari pesanan yang dikerjakan petugas

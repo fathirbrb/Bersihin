@@ -89,7 +89,7 @@ class WalletDanStatusUserTest extends TestCase
 
         // Di bawah 500k ditolak
         $this->actingAs($petugas)
-            ->post(route('petugas.wallet.payout'))
+            ->post(route('petugas.dompet.cairkan'))
             ->assertSessionHas('error');
 
         $this->assertDatabaseCount('payout', 0);
@@ -98,8 +98,8 @@ class WalletDanStatusUserTest extends TestCase
         $petugas->update(['saldo_wallet' => 540000]);
 
         $this->actingAs($petugas)
-            ->post(route('petugas.wallet.payout'))
-            ->assertRedirect(route('petugas.wallet'))
+            ->post(route('petugas.dompet.cairkan'))
+            ->assertRedirect(route('petugas.dompet'))
             ->assertSessionHas('success');
 
         $payout = Payout::firstOrFail();
@@ -108,7 +108,7 @@ class WalletDanStatusUserTest extends TestCase
 
         // Admin cairkan payout -> saldo petugas jadi 0 dan tercatat transaksi payout
         $this->actingAs($admin)
-            ->put(route('admin.payout.proses', $payout->id), ['status' => 'selesai'])
+            ->put(route('admin.pencairan.proses', $payout->id), ['status' => 'selesai'])
             ->assertRedirect();
 
         $this->assertEquals('selesai', $payout->fresh()->status);
