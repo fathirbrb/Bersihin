@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
             [
                 'nama'              => 'Admin Bersihin',
                 'password'          => Hash::make('password'),
-                'no_hp'             => '081200000000',
+                'no_hp'               => '081379204815',
                 'role'                => 'admin',
                 'status_verifikasi'   => 'terverifikasi',
                 'status_akun'         => 'aktif',
@@ -29,9 +29,9 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'pelanggan@bersihin.id'],
             [
-                'nama'                => 'Budi Pelanggan',
+                'nama'                => 'Budi Santoso',
                 'password'            => Hash::make('password'),
-                'no_hp'               => '081200000001',
+                'no_hp'               => '082176539240',
                 'role'                => 'pelanggan',
                 'status_verifikasi'   => 'terverifikasi',
                 'status_akun'         => 'aktif',
@@ -43,9 +43,9 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'petugas@bersihin.id'],
             [
-                'nama'                => 'Siti Petugas',
+                'nama'                => 'Siti Rahmawati',
                 'password'            => Hash::make('password'),
-                'no_hp'               => '081200000002',
+                'no_hp'               => '085269417302',
                 'role'                => 'petugas',
                 'status_verifikasi'   => 'terverifikasi',
                 'status_akun'         => 'aktif',
@@ -87,5 +87,7 @@ class DatabaseSeeder extends Seeder
                 $paket
             );
         }
+
+        $this->call(DataDummySeeder::class);
     }
 }

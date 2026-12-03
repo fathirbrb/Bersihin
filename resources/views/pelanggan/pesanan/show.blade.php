@@ -9,33 +9,13 @@
 </a>
 
 @php
-    $mulaiCarbon = \Carbon\Carbon::parse($pesanan->tanggal->format('Y-m-d') . ' ' . $pesanan->jam_mulai);
-    $selesaiCarbon = $mulaiCarbon->copy()->addHours($pesanan->durasi_jam);
-
-    $step = match($pesanan->status) {
-        'menunggu' => 1,
-        'diterima' => 2,
-        'dikerjakan' => 3,
-        'selesai' => 4,
-        default => 1,
-    };
-    $stepText = match($pesanan->status) {
-        'menunggu' => 'Menunggu petugas',
-        'diterima' => 'Diterima, belum mulai',
-        'dikerjakan' => 'Sedang dikerjakan',
-        'selesai' => 'Selesai',
-        'dibatalkan' => 'Dibatalkan',
-        default => ucfirst($pesanan->status),
-    };
-    $percent = $step * 25;
-
     $bank = config('bersihin.bank');
     $rekeningSiap = filled($bank['nama']) && filled($bank['nomor']) && filled($bank['atas_nama']);
 @endphp
 
 <div class="kepala">
     <h1>{{ $pesanan->paketLayanan->nama_paket ?? 'Pesanan' }}</h1>
-    <p class="angka">{{ $pesanan->tanggal->translatedFormat('l, d F') }} · {{ substr($pesanan->jam_mulai, 0, 5) }} sampai {{ $selesaiCarbon->format('H.i') }}</p>
+    <p class="angka">{{ $pesanan->tanggal->translatedFormat('l, d F') }} · {{ $pesanan->jam_tampil }} sampai {{ $pesanan->jam_selesai }}</p>
 </div>
 
 <div class="dua-kolom">
@@ -43,17 +23,9 @@
         <h2 class="bagian">Pesanan</h2>
         <div class="kartu {{ $pesanan->status !== 'dibatalkan' ? 'kartu-fokus' : '' }}">
             @if($pesanan->status === 'dibatalkan')
-                <span class="status s-batal">Dibatalkan</span>
+                @include('partials.status')
             @else
-                <div class="level">
-                    <div class="tabung" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="{{ $step }}" aria-label="Progres pesanan">
-                        <span style="width:{{ $percent }}%"></span>
-                    </div>
-                    <div class="label">
-                        <b>{{ $stepText }}</b>
-                        <span>Langkah {{ $step }} dari 4</span>
-                    </div>
-                </div>
+                @include('partials.level')
             @endif
 
             <dl class="info">
@@ -73,9 +45,12 @@
         </div>
 
         @if($pesanan->status === 'menunggu')
-            <button type="button" class="btn btn-teks bahaya" onclick="document.getElementById('dialog-batal').showModal()" style="margin:8px 0 0 -10px;">Batalkan pesanan</button>
+            @if($pesanan->jadwalLewat())
+                <div class="pesan pesan-tunggu atas-12" role="status">Jadwalnya sudah lewat. Batalkan lalu pesan lagi.</div>
+            @endif
+            <button type="button" class="btn btn-teks bahaya atas-8 rata-kiri" data-buka="dialog-batal">Batalkan pesanan</button>
         @elseif($pesanan->status === 'dibatalkan')
-            <a href="{{ route('pelanggan.pesanan.create', ['paket' => $pesanan->paket_layanan_id]) }}" class="btn btn-kedua" style="margin-top:16px;">Pesan lagi</a>
+            <a href="{{ route('pelanggan.pesanan.create', ['paket' => $pesanan->paket_layanan_id]) }}" class="btn btn-kedua atas-16">Pesan lagi</a>
         @endif
     </section>
 
@@ -87,11 +62,11 @@
                 <div class="daftar">
                     <div class="baris">
                         <span>
-                            <span class="judul-baris" style="text-transform: capitalize;">{{ $pesanan->pembayaran->metode }}</span>
+                            <span class="judul-baris kapital">{{ $pesanan->pembayaran->metode }}</span>
                             <span class="sub-baris">
                                 Status: {{ ucfirst($pesanan->pembayaran->status) }}
                                 @if($pesanan->pembayaran->bukti_bayar)
-                                    · <a href="{{ route('bukti-bayar', $pesanan->pembayaran->id) }}" target="_blank" style="text-decoration:underline;">Bukti Pembayaran</a>
+                                    · <a href="{{ route('bukti-bayar', $pesanan->pembayaran->id) }}" target="_blank">Bukti Pembayaran</a>
                                 @endif
                             </span>
                         </span>
@@ -107,28 +82,28 @@
             @endif
 
             @if(! $pesanan->pembayaran || $pesanan->pembayaran->status === 'ditolak')
-                <div class="kartu" @if($pesanan->pembayaran) style="margin-top:12px;" @endif>
+                <div class="kartu {{ $pesanan->pembayaran ? 'atas-12' : '' }}">
                     <form action="{{ route('pelanggan.pembayaran.store', $pesanan->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @if($pesanan->pembayaran)
-                            <p class="sub-baris" style="margin-bottom:12px;">Pembayaran sebelumnya ditolak. Kirim ulang dengan bukti yang benar.</p>
+                            <p class="sub-baris bawah-12">Pembayaran sebelumnya ditolak. Kirim ulang dengan bukti yang benar.</p>
                         @endif
-                        <p class="sub-baris" style="margin-bottom:12px;">Total yang harus dibayar: <b style="color:var(--tinta);">Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}</b></p>
+                        <p class="sub-baris bawah-12">Total yang harus dibayar: <b class="tegas">Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}</b></p>
                         <fieldset class="pilihan isian">
                             <legend class="sr">Cara bayar</legend>
                             <div class="segmen">
                                 <label class="opsi">
-                                    <input type="radio" name="metode" value="transfer" checked onchange="toggleBukti(true)"> Transfer
+                                    <input type="radio" name="metode" value="transfer" checked> Transfer
                                 </label>
                                 <label class="opsi">
-                                    <input type="radio" name="metode" value="tunai" onchange="toggleBukti(false)"> Tunai
+                                    <input type="radio" name="metode" value="tunai"> Tunai
                                 </label>
                             </div>
                         </fieldset>
 
                         <div class="isian" id="isian-bukti">
                             @if($rekeningSiap)
-                                <p class="sub-baris">Rekening: <b style="color:var(--tinta);">{{ $bank['nama'] }} {{ $bank['nomor'] }} a.n. {{ $bank['atas_nama'] }}</b></p>
+                                <p class="sub-baris">Rekening: <b class="tegas">{{ $bank['nama'] }} {{ $bank['nomor'] }} a.n. {{ $bank['atas_nama'] }}</b></p>
                             @else
                                 <p class="sub-baris">Rekening belum diatur, hubungi admin.</p>
                             @endif
@@ -136,7 +111,7 @@
                             <div class="berkas">
                                 <label class="btn btn-kedua btn-kecil pilih-berkas">
                                     Pilih foto
-                                    <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/jpeg,image/png" onchange="previewBukti(this)" aria-describedby="nama-bukti">
+                                    <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/jpeg,image/png" aria-describedby="nama-bukti">
                                 </label>
                                 <span class="sub-baris" id="nama-bukti">JPG atau PNG, maks. 2 MB</span>
                             </div>
@@ -155,7 +130,7 @@
                             <span class="status s-beres">Rating {{ $pesanan->ulasan->rating }}/5</span>
                         </div>
                         @if($pesanan->ulasan->komentar)
-                            <p style="margin-top:12px;">{{ $pesanan->ulasan->komentar }}</p>
+                            <p class="atas-12">{{ $pesanan->ulasan->komentar }}</p>
                         @endif
                     </div>
                 @else
@@ -177,7 +152,7 @@
         <p>Pesanan yang dibatalkan tidak bisa dikembalikan.</p>
         <form action="{{ route('pelanggan.pesanan.batalkan', $pesanan->id) }}" method="POST" class="aksi">
             @csrf
-            <button type="button" class="btn btn-teks" onclick="document.getElementById('dialog-batal').close()">Tidak jadi</button>
+            <button type="button" class="btn btn-teks" data-tutup>Tidak jadi</button>
             <button type="submit" class="btn btn-bahaya btn-kecil">Ya, batalkan</button>
         </form>
     </dialog>
@@ -185,19 +160,18 @@
 
 @push('scripts')
 <script>
-    function toggleBukti(isTransfer) {
-        const isian = document.getElementById('isian-bukti');
-        if (isian) {
-            isian.style.display = isTransfer ? 'grid' : 'none';
-        }
-    }
+    // Isian bukti hanya untuk transfer
+    const isianBukti = document.getElementById('isian-bukti');
+    const aturBukti = () => {
+        isianBukti.hidden = document.querySelector('input[name=metode]:checked').value === 'tunai';
+    };
+    document.querySelectorAll('input[name=metode]').forEach((r) => r.addEventListener('change', aturBukti));
+    if (isianBukti) aturBukti();
 
-    function previewBukti(input) {
-        const nama = document.getElementById('nama-bukti');
-        if (input.files && input.files[0]) {
-            nama.textContent = input.files[0].name;
-        }
-    }
+    document.getElementById('bukti_bayar')?.addEventListener('change', (e) => {
+        const berkas = e.target.files[0];
+        if (berkas) document.getElementById('nama-bukti').textContent = berkas.name;
+    });
 </script>
 @endpush
 @endsection

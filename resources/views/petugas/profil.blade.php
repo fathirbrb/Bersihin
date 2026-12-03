@@ -1,6 +1,7 @@
 @extends('layouts.petugas')
 
 @section('title', 'Profil')
+@section('galat-di-isian', 'ya')
 
 @section('content')
 @php
@@ -27,18 +28,18 @@
             <div class="profil-foto">
                 <span class="avatar avatar-besar" id="pratinjau-foto">
                     @if($user->foto)
-                        <img src="{{ asset('storage/' . $user->foto) }}" alt="{{ $user->nama }}" id="img-avatar">
+                        <img src="{{ asset('storage/' . $user->foto) }}" alt="{{ $user->nama }}">
                     @else
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="svg-avatar"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
                     @endif
                 </span>
                 <div>
                     <div class="aksi">
                         <label class="btn btn-kedua btn-kecil pilih-berkas">
                             Ganti foto
-                            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" onchange="previewAvatar(this)">
+                            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png">
                         </label>
-                        <button type="button" class="btn btn-teks bahaya" id="hapus-foto" onclick="hapusAvatar()" {{ $user->foto ? '' : 'hidden' }}>Hapus foto</button>
+                        <button type="button" class="btn btn-teks bahaya" id="hapus-foto" {{ $user->foto ? '' : 'hidden' }}>Hapus foto</button>
                     </div>
                     <p class="sub-baris">JPG atau PNG, maks. 2 MB.</p>
                     @error('foto')
@@ -109,7 +110,7 @@
             <button type="submit" class="btn btn-kedua btn-penuh">Ganti kata sandi</button>
         </form>
 
-        <form action="{{ route('logout') }}" method="POST" style="margin-top:40px;">
+        <form action="{{ route('logout') }}" method="POST" class="atas-40">
             @csrf
             <button type="submit" class="btn btn-bahaya btn-penuh">Keluar</button>
         </form>
@@ -117,27 +118,6 @@
 </div>
 
 @push('scripts')
-<script>
-    function previewAvatar(input) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const container = document.getElementById('pratinjau-foto');
-                container.innerHTML = '<img src="' + e.target.result + '" alt="Pratinjau">';
-                document.getElementById('hapus-foto').removeAttribute('hidden');
-                document.getElementById('input-hapus-foto').value = '0';
-            };
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-
-    function hapusAvatar() {
-        const container = document.getElementById('pratinjau-foto');
-        container.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>';
-        document.getElementById('foto').value = '';
-        document.getElementById('hapus-foto').setAttribute('hidden', 'true');
-        document.getElementById('input-hapus-foto').value = '1';
-    }
-</script>
+@include('partials.foto-profil-js')
 @endpush
 @endsection

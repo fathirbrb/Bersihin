@@ -99,9 +99,9 @@ DB_DATABASE=bersihin
 DB_USERNAME=postgres
 DB_PASSWORD=secret
 
-BANK_NAMA=
-BANK_NOMOR=
-BANK_ATAS_NAMA=
+BANK_NAMA=BCA
+BANK_NOMOR=8720154396
+BANK_ATAS_NAMA="Ahmad Firmansyah"
 ```
 
 Selama ketiga isian rekening kosong, halaman pembayaran meminta pelanggan menghubungi admin.
@@ -140,13 +140,16 @@ Skema relasional di PostgreSQL terdiri dari tabel utama berikut:
 
 ## Akun Demo / Testing
 
-Setelah menjalankan `php artisan migrate:fresh --seed`, akun berikut siap dipakai:
+Setelah menjalankan `php artisan migrate:fresh --seed`, akun, pesanan, pembayaran, dan ulasan siap dipakai:
 
 | Role | Email | Kata Sandi | Keterangan |
 |---|---|---|---|
 | **Admin** | `admin@bersihin.id` | `password` | Akses penuh dashboard admin |
 | **Petugas** | `petugas@bersihin.id` | `password` | Status telah diverifikasi |
+| **Petugas** | `andi@bersihin.id` | `password` | Menunggu verifikasi |
 | **Pelanggan** | `pelanggan@bersihin.id` | `password` | Akun pelanggan aktif |
+| **Pelanggan** | `nadia@bersihin.id` | `password` | Punya pesanan di berbagai status |
+| **Pelanggan** | `rina@bersihin.id` | `password` | Pembayaran ditolak |
 
 ---
 

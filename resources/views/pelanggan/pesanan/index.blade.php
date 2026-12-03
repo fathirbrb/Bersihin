@@ -24,64 +24,30 @@
     </div>
 @else
     @if($pesananJalan->isNotEmpty())
-        <h2 class="bagian" style="margin-top:8px;">Lagi jalan</h2>
+        <h2 class="bagian bagian-awal">Lagi jalan</h2>
         <div class="daftar">
             @foreach($pesananJalan as $item)
-                @php
-                    $step = match($item->status) {
-                        'menunggu' => 1,
-                        'diterima' => 2,
-                        'dikerjakan' => 3,
-                        default => 1,
-                    };
-                    $statusClass = match($item->status) {
-                        'menunggu' => 's-tunggu',
-                        'diterima', 'dikerjakan' => 's-jalan',
-                        default => 's-jalan',
-                    };
-                    $label = match($item->status) {
-                        'menunggu' => 'Menunggu',
-                        'diterima' => 'Diterima',
-                        'dikerjakan' => 'Dikerjakan',
-                        default => ucfirst($item->status),
-                    };
-                @endphp
                 <a href="{{ route('pelanggan.pesanan.show', $item->id) }}" class="baris">
                     <span>
                         <span class="judul-baris">{{ $item->paketLayanan->nama_paket ?? '-' }}</span>
-                        <span class="sub-baris">{{ $item->tanggal->translatedFormat('l, d F') }} · {{ substr($item->jam_mulai, 0, 5) }}</span>
+                        <span class="sub-baris">{{ $item->tanggal->translatedFormat('l, d F') }} · {{ $item->jam_tampil }}</span>
                     </span>
-                    <span class="status {{ $statusClass }}">
-                        <span class="m" aria-hidden="true">
-                            <i class="{{ $step >= 1 ? 'on' : '' }}"></i>
-                            <i class="{{ $step >= 2 ? 'on' : '' }}"></i>
-                            <i class="{{ $step >= 3 ? 'on' : '' }}"></i>
-                            <i class="{{ $step >= 4 ? 'on' : '' }}"></i>
-                        </span>
-                        {{ $label }}
-                    </span>
+                    @include('partials.status', ['pesanan' => $item])
                 </a>
             @endforeach
         </div>
     @endif
 
     @if($riwayat->isNotEmpty())
-        <h2 class="bagian" style="{{ $pesananJalan->isEmpty() ? 'margin-top:8px;' : '' }}">Riwayat</h2>
+        <h2 class="bagian {{ $pesananJalan->isEmpty() ? 'bagian-awal' : '' }}">Riwayat</h2>
         <div class="daftar">
             @foreach($riwayat as $item)
                 <a href="{{ route('pelanggan.pesanan.show', $item->id) }}" class="baris">
                     <span>
                         <span class="judul-baris">{{ $item->paketLayanan->nama_paket ?? '-' }}</span>
-                        <span class="sub-baris">{{ $item->tanggal->translatedFormat('l, d F') }} · {{ substr($item->jam_mulai, 0, 5) }}</span>
+                        <span class="sub-baris">{{ $item->tanggal->translatedFormat('l, d F') }} · {{ $item->jam_tampil }}</span>
                     </span>
-                    @if($item->status === 'selesai')
-                        <span class="status s-beres">
-                            <span class="m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
-                            Selesai
-                        </span>
-                    @else
-                        <span class="status s-batal">Dibatalkan</span>
-                    @endif
+                    @include('partials.status', ['pesanan' => $item])
                 </a>
             @endforeach
         </div>

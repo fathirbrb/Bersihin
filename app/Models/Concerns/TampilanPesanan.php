@@ -3,67 +3,51 @@
 namespace App\Models\Concerns;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait TampilanPesanan
 {
-    public function getLangkahAttribute(): int
+    // Langkah, kelas, label pendek, label progres
+    private const TAHAP = [
+        'menunggu'   => [1, 's-tunggu', 'Menunggu', 'Menunggu petugas'],
+        'diterima'   => [2, 's-jalan', 'Diterima', 'Diterima, belum mulai'],
+        'dikerjakan' => [3, 's-jalan', 'Dikerjakan', 'Sedang dikerjakan'],
+        'selesai'    => [4, 's-beres', 'Selesai', 'Selesai'],
+        'dibatalkan' => [0, 's-batal', 'Dibatalkan', 'Dibatalkan'],
+    ];
+
+    protected function langkah(): Attribute
     {
-        return match ($this->status) {
-            'menunggu'   => 1,
-            'diterima'   => 2,
-            'dikerjakan' => 3,
-            'selesai'    => 4,
-            'dibatalkan' => 0,
-            default      => 1,
-        };
+        return Attribute::get(fn () => self::TAHAP[$this->status][0]);
     }
 
-    public function getPersenAttribute(): int
+    protected function persen(): Attribute
     {
-        return $this->langkah * 25;
+        return Attribute::get(fn () => $this->langkah * 25);
     }
 
-    public function getLabelStatusAttribute(): string
+    protected function kelasStatus(): Attribute
     {
-        return match ($this->status) {
-            'menunggu'   => 'Menunggu',
-            'diterima'   => 'Diterima',
-            'dikerjakan' => 'Dikerjakan',
-            'selesai'    => 'Selesai',
-            'dibatalkan' => 'Dibatalkan',
-            default      => ucfirst($this->status),
-        };
+        return Attribute::get(fn () => self::TAHAP[$this->status][1]);
     }
 
-    public function getKeteranganProgresAttribute(): string
+    protected function labelStatus(): Attribute
     {
-        return match ($this->status) {
-            'menunggu'   => 'Menunggu petugas',
-            'diterima'   => 'Diterima, belum mulai',
-            'dikerjakan' => 'Sedang dikerjakan',
-            'selesai'    => 'Selesai',
-            'dibatalkan' => 'Dibatalkan',
-            default      => ucfirst($this->status),
-        };
+        return Attribute::get(fn () => self::TAHAP[$this->status][2]);
     }
 
-    public function getKelasStatusAttribute(): string
+    protected function labelLangkah(): Attribute
     {
-        return match ($this->status) {
-            'menunggu'               => 's-tunggu',
-            'diterima', 'dikerjakan' => 's-jalan',
-            'selesai'                => 's-beres',
-            'dibatalkan'             => 's-batal',
-            default                  => 's-jalan',
-        };
+        return Attribute::get(fn () => self::TAHAP[$this->status][3]);
     }
 
-    public function getJamSelesaiAttribute(): string
+    protected function jamTampil(): Attribute
     {
-        $tanggal = $this->tanggal ? $this->tanggal->format('Y-m-d') . ' ' : '';
+        return Attribute::get(fn () => str_replace(':', '.', substr($this->jam_mulai, 0, 5)));
+    }
 
-        return Carbon::parse($tanggal . $this->jam_mulai)
-            ->addHours((int) $this->durasi_jam)
-            ->format('H.i');
+    protected function jamSelesai(): Attribute
+    {
+        return Attribute::get(fn () => Carbon::parse($this->jam_mulai)->addHours($this->durasi_jam)->format('H.i'));
     }
 }

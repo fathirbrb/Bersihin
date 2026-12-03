@@ -10,7 +10,7 @@ use App\Models\Pesanan;
 use App\Models\User;
 use App\Services\WalletService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
@@ -73,9 +73,7 @@ class AdminController extends Controller
     // Profil Admin
     public function profil()
     {
-        $user = Auth::user();
-
-        return view('admin.profil', compact('user'));
+        return view('admin.profil');
     }
 
     public function updateProfil(Request $request)
@@ -111,13 +109,28 @@ class AdminController extends Controller
 
         $petugas = User::where('role', 'petugas')->findOrFail($id);
 
-        $petugas->update([
-            'status_verifikasi' => $request->status_verifikasi,
-        ]);
+        $dilepas = DB::transaction(function () use ($request, $petugas) {
+            $petugas->update([
+                'status_verifikasi' => $request->status_verifikasi,
+            ]);
+
+            if ($request->status_verifikasi === 'terverifikasi') {
+                return 0;
+            }
+
+            // Pesanan belum dimulai kembali ke antrean
+            return $petugas->pesananPetugas()
+                ->where('status', 'diterima')
+                ->update(['status' => 'menunggu', 'petugas_id' => null]);
+        });
 
         $pesan = $request->status_verifikasi === 'terverifikasi'
             ? "{$petugas->nama} sudah diverifikasi."
             : 'Status verifikasi petugas berhasil diperbarui.';
+
+        if ($dilepas > 0) {
+            $pesan .= " {$dilepas} pesanan dikembalikan ke antrean.";
+        }
 
         return redirect()->back()->with('success', $pesan);
     }
@@ -148,7 +161,7 @@ class AdminController extends Controller
     // Daftar seluruh pesanan
     public function indexPesanan()
     {
-        $pesanan = Pesanan::with(['pelanggan', 'petugas', 'paketLayanan', 'pembayaran', 'ulasan'])
+        $pesanan = Pesanan::with(['pelanggan', 'petugas', 'paketLayanan'])
             ->latest()
             ->get();
 
@@ -226,7 +239,7 @@ class AdminController extends Controller
 
         $user = User::findOrFail($id);
 
-        if ($user->id === Auth::id() && $request->status_akun === 'nonaktif') {
+        if ($user->id === $request->user()?->id && $request->status_akun === 'nonaktif') {
             return redirect()->back()->with('error', 'Tidak bisa menonaktifkan akun sendiri.');
         }
 

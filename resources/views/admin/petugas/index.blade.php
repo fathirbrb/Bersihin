@@ -22,7 +22,7 @@
                 <tbody>
                     @foreach($petugas as $item)
                         <tr @if($item->status_verifikasi === 'menunggu') class="sorot" @endif>
-                            <td data-label="Nama"><b style="font-weight:500;">{{ $item->nama }}</b></td>
+                            <td data-label="Nama"><b class="sedang">{{ $item->nama }}</b></td>
                             <td data-label="Email">{{ $item->email }}</td>
                             <td data-label="No. HP" class="angka">{{ $item->no_hp }}</td>
                             <td data-label="Daftar" class="angka">{{ $item->created_at->translatedFormat('d M Y') }}</td>
@@ -31,10 +31,8 @@
                                     <span class="status s-tunggu">Menunggu</span>
                                 @elseif($item->status_verifikasi === 'terverifikasi')
                                     <span class="status s-beres">Terverifikasi</span>
-                                @elseif($item->status_verifikasi === 'ditolak')
-                                    <span class="status s-batal">Ditolak</span>
                                 @else
-                                    <span class="status s-netral">{{ ucfirst($item->status_verifikasi) }}</span>
+                                    <span class="status s-batal">Ditolak</span>
                                 @endif
                                 @if($item->status_akun === 'nonaktif')
                                     <span class="status s-batal">Nonaktif</span>

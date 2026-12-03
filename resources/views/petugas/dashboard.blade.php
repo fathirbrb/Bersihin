@@ -28,16 +28,16 @@
         <div class="kartu kartu-fokus">
             <div class="atas">
                 <p class="paket">{{ $p->paketLayanan->nama_paket ?? '-' }} · {{ $p->durasi_jam }} jam</p>
-                @include('petugas.partials.status', ['status' => $p->status])
+                @include('partials.status', ['pesanan' => $p])
             </div>
-            <p class="jam">{{ str_replace(':', '.', substr($p->jam_mulai, 0, 5)) }}</p>
+            <p class="jam">{{ $p->jam_tampil }}</p>
             <p class="tgl">{{ $p->tanggal->translatedFormat('l, d F') }}</p>
             <dl class="info">
                 <dt>Alamat</dt><dd>{{ $p->alamat }}</dd>
                 <dt>Pelanggan</dt><dd>{{ $p->pelanggan->nama ?? '-' }}</dd>
             </dl>
-            @include('petugas.partials.level', ['status' => $p->status])
-            <a href="{{ route('petugas.pesanan.show', $p->id) }}" class="btn btn-utama btn-penuh" style="margin-top:16px;">Buka pesanan</a>
+            @include('partials.level', ['pesanan' => $p])
+            <a href="{{ route('petugas.pesanan.show', $p->id) }}" class="btn btn-utama btn-penuh atas-16">Buka pesanan</a>
         </div>
     @else
         <div class="kosong">

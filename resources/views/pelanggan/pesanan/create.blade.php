@@ -2,6 +2,7 @@
 
 @section('title', 'Pesan petugas')
 @section('main-class', 'sempit')
+@section('galat-di-isian', 'ya')
 
 @section('content')
 <div class="kepala">
@@ -21,8 +22,8 @@
                     <span class="judul-baris">{{ $paket->nama_paket }}</span>
                     <span class="sub-baris">{{ $paket->deskripsi }}</span>
                 </span>
-                <span style="text-align:right;flex:none;">
-                    <span class="harga" style="display:block;">Rp{{ number_format($paket->harga, 0, ',', '.') }}</span>
+                <span class="opsi-harga">
+                    <span class="harga">Rp{{ number_format($paket->harga, 0, ',', '.') }}</span>
                     <span class="sub-baris">± {{ $paket->estimasi_durasi_jam }} jam</span>
                 </span>
             </label>
@@ -58,7 +59,7 @@
     </div>
 
     <div class="isian {{ $errors->has('catatan') ? 'isian-salah' : '' }}">
-        <label for="catatan">Catatan <span class="sub-baris" style="display:inline;">(opsional)</span></label>
+        <label for="catatan">Catatan <span class="sub-baris sejajar">(opsional)</span></label>
         <textarea id="catatan" name="catatan" rows="3" placeholder="Misal: pagar hijau, ada kucing di rumah">{{ old('catatan') }}</textarea>
         @error('catatan')
             <p class="galat">{{ $message }}</p>

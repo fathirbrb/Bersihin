@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\TampilanPesanan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pesanan extends Model
 {
-    use HasFactory, TampilanPesanan;
+    use HasFactory;
+    use TampilanPesanan;
 
     protected $table = 'pesanan';
 
@@ -33,6 +35,30 @@ class Pesanan extends Model
             'tanggal'     => 'date',
             'total_harga' => 'decimal:2',
         ];
+    }
+
+    // Menunggu, belum diambil, belum lewat
+    public function scopeBisaDiambil(Builder $query): void
+    {
+        $query->where('status', 'menunggu')
+            ->whereNull('petugas_id')
+            ->whereDate('tanggal', '>=', today());
+    }
+
+    public function masihTerbuka(): bool
+    {
+        return $this->status === 'menunggu' && $this->petugas_id === null && ! $this->jadwalLewat();
+    }
+
+    public function jadwalLewat(): bool
+    {
+        return $this->tanggal->lt(today());
+    }
+
+    // Hari H atau sesudahnya
+    public function jadwalTiba(): bool
+    {
+        return $this->tanggal->lte(today());
     }
 
     public function pelanggan(): BelongsTo

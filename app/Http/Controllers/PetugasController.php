@@ -22,9 +22,7 @@ class PetugasController extends Controller
     {
         $petugas = Auth::user();
 
-        $jumlahPesananMasuk = Pesanan::where('status', 'menunggu')
-            ->whereNull('petugas_id')
-            ->count();
+        $jumlahPesananMasuk = Pesanan::bisaDiambil()->count();
 
         $jumlahDikerjakan = Pesanan::where('petugas_id', $petugas->id)
             ->whereIn('status', ['diterima', 'dikerjakan'])
@@ -41,6 +39,7 @@ class PetugasController extends Controller
         $pesananBerikutnya = Pesanan::with(['pelanggan', 'paketLayanan'])
             ->where('petugas_id', $petugas->id)
             ->whereIn('status', ['diterima', 'dikerjakan'])
+            ->orderByRaw("CASE WHEN status = 'dikerjakan' THEN 0 ELSE 1 END")
             ->orderBy('tanggal')
             ->orderBy('jam_mulai')
             ->first();
@@ -63,12 +62,11 @@ class PetugasController extends Controller
     {
         if (Auth::user()->status_verifikasi != 'terverifikasi') {
             return redirect()->route('petugas.dashboard')
-                ->with('error', 'Akunmu lagi dicek admin. Begitu beres, kamu bisa ambil pesanan.');
+                ->with('error', $this->pesanBelumVerifikasi());
         }
 
-        $pesanan = Pesanan::with(['pelanggan', 'paketLayanan'])
-            ->where('status', 'menunggu')
-            ->whereNull('petugas_id')
+        $pesanan = Pesanan::with('paketLayanan')
+            ->bisaDiambil()
             ->orderBy('tanggal')
             ->orderBy('jam_mulai')
             ->get();
@@ -94,8 +92,7 @@ class PetugasController extends Controller
         $pesanan = Pesanan::with(['pelanggan', 'paketLayanan', 'pembayaran', 'ulasan'])
             ->findOrFail($id);
 
-        $bolehLihat = $pesanan->petugas_id == Auth::id()
-            || ($pesanan->petugas_id == null && $pesanan->status == 'menunggu');
+        $bolehLihat = $pesanan->petugas_id == Auth::id() || $pesanan->masihTerbuka();
 
         if (!$bolehLihat) {
             abort(403);
@@ -108,13 +105,17 @@ class PetugasController extends Controller
     public function terima($id)
     {
         if (Auth::user()->status_verifikasi != 'terverifikasi') {
-            return redirect()->back()->with('error', 'Akunmu lagi dicek admin. Begitu beres, kamu bisa ambil pesanan.');
+            return redirect()->back()->with('error', $this->pesanBelumVerifikasi());
         }
 
-        $pesanan = Pesanan::with('paketLayanan')->findOrFail($id);
+        $pesanan = Pesanan::findOrFail($id);
 
         if ($pesanan->status != 'menunggu' || $pesanan->petugas_id != null) {
             return redirect()->back()->with('error', 'Pesanan ini sudah diambil petugas lain.');
+        }
+
+        if ($pesanan->jadwalLewat()) {
+            return redirect()->back()->with('error', 'Jadwal pesanan ini sudah lewat.');
         }
 
         if ($this->jadwalBentrok($pesanan)) {
@@ -122,16 +123,15 @@ class PetugasController extends Controller
         }
 
         // Update atomik, hanya satu petugas yang menang
-        $diambil = Pesanan::where('id', $pesanan->id)
-            ->where('status', 'menunggu')
-            ->whereNull('petugas_id')
+        $diambil = Pesanan::bisaDiambil()
+            ->whereKey($pesanan->id)
             ->update(['petugas_id' => Auth::id(), 'status' => 'diterima']);
 
         if ($diambil === 0) {
             return redirect()->back()->with('error', 'Pesanan ini sudah diambil petugas lain.');
         }
 
-        $jadwal = $pesanan->tanggal->translatedFormat('l, d F') . ' jam ' . str_replace(':', '.', substr($pesanan->jam_mulai, 0, 5));
+        $jadwal = $pesanan->tanggal->translatedFormat('l, d F') . ' jam ' . $pesanan->jam_tampil;
 
         return redirect()->route('petugas.pesanan.show', $pesanan->id)
             ->with('success', 'Pesanan kamu ambil. Datang ' . $jadwal . '.');
@@ -140,10 +140,20 @@ class PetugasController extends Controller
     // Status diterima menjadi dikerjakan
     public function kerjakan($id)
     {
+        if (Auth::user()->status_verifikasi != 'terverifikasi') {
+            return redirect()->back()->with('error', $this->pesanBelumVerifikasi());
+        }
+
         $pesanan = Pesanan::where('petugas_id', Auth::id())->findOrFail($id);
 
         if ($pesanan->status != 'diterima') {
             return redirect()->back()->with('error', 'Pesanan ini belum bisa dimulai.');
+        }
+
+        if (!$pesanan->jadwalTiba()) {
+            $hari = $pesanan->tanggal->translatedFormat('l, d F');
+
+            return redirect()->back()->with('error', 'Pesanan ini baru bisa dimulai ' . $hari . '.');
         }
 
         $pesanan->update(['status' => 'dikerjakan']);
@@ -238,6 +248,14 @@ class PetugasController extends Controller
     public function updatePassword(Request $request)
     {
         return $this->simpanSandi($request, 'petugas.profil');
+    }
+
+    // Alasan sesuai status verifikasi
+    private function pesanBelumVerifikasi(): string
+    {
+        return Auth::user()->status_verifikasi == 'ditolak'
+            ? 'Pendaftaranmu ditolak admin. Hubungi admin untuk tahu alasannya.'
+            : 'Akunmu lagi dicek admin. Begitu beres, kamu bisa ambil pesanan.';
     }
 
     // Cek jam tumpang tindih di tanggal sama

@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Profil')
+@section('galat-di-isian', 'ya')
 
 @section('content')
     <div class="kepala">
@@ -29,8 +30,8 @@
                             <button type="button" class="btn btn-teks bahaya" id="hapus-foto" @if(!Auth::user()->foto) hidden @endif>Hapus foto</button>
                         </div>
                         <p class="sub-baris">JPG atau PNG, maks. 2 MB.</p>
-                        <input type="hidden" name="hapus_foto" id="hapus_foto" value="0">
-                        @error('foto') <p class="galat" style="margin-top:4px;">{{ $message }}</p> @enderror
+                        <input type="hidden" name="hapus_foto" id="input-hapus-foto" value="0">
+                        @error('foto') <p class="galat atas-4">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -42,7 +43,7 @@
 
                 <div class="isian @error('email') isian-salah @enderror">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email', Auth::user()->email) }}" autocomplete="email" disabled>
+                    <input type="email" id="email" name="email" value="{{ old('email', Auth::user()->email) }}" autocomplete="email" readonly>
                     @error('email') <p class="galat">{{ $message }}</p> @enderror
                 </div>
 
@@ -83,41 +84,14 @@
                 <button type="submit" class="btn btn-kedua btn-penuh">Ganti kata sandi</button>
             </form>
 
-            @if(Route::has('logout'))
-                <form action="{{ route('logout') }}" method="POST" style="margin-top:40px;">
-                    @csrf
-                    <button type="submit" class="btn btn-bahaya btn-penuh">Keluar</button>
-                </form>
-            @endif
+            <form action="{{ route('logout') }}" method="POST" class="atas-40">
+                @csrf
+                <button type="submit" class="btn btn-bahaya btn-penuh">Keluar</button>
+            </form>
         </section>
     </div>
 @endsection
 
 @push('scripts')
-<script>
-    const inputFoto = document.getElementById('foto');
-    if (inputFoto) {
-        const pratinjau = document.getElementById('pratinjau-foto');
-        const hapus = document.getElementById('hapus-foto');
-        const ikonDefault = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>`;
-        const hapusFlag = document.getElementById('hapus_foto');
-
-        inputFoto.addEventListener('change', () => {
-            const berkas = inputFoto.files[0];
-            if (!berkas) return;
-            pratinjau.innerHTML = `<img src="${URL.createObjectURL(berkas)}" alt="Foto profil baru">`;
-            if (hapus) hapus.hidden = false;
-            if (hapusFlag) hapusFlag.value = '0';
-        });
-
-        if (hapus) {
-            hapus.addEventListener('click', () => {
-                pratinjau.innerHTML = ikonDefault;
-                inputFoto.value = '';
-                hapus.hidden = true;
-                if (hapusFlag) hapusFlag.value = '1';
-            });
-        }
-    }
-</script>
+@include('partials.foto-profil-js')
 @endpush

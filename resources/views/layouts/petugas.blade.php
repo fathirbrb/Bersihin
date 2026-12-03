@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>@yield('title', 'Petugas') · Bersihin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,21 +48,12 @@
     </header>
 
     <main>
-        @if(session('success'))
-            <div class="pesan pesan-ok" role="status">{{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="pesan pesan-salah" role="alert">{{ session('error') }}</div>
-        @endif
-        @if($errors->any() && !View::hasSection('tanpa_galat_atas'))
-            <div class="pesan pesan-salah" role="alert">
-                {{ $errors->first() }}
-            </div>
-        @endif
+        @include('partials.pesan')
 
         @yield('content')
     </main>
 
+    @include('partials.dialog-js')
     @stack('scripts')
 </body>
 </html>
