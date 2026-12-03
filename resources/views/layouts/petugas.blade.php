@@ -23,8 +23,8 @@
                     ['petugas.dashboard', ['petugas.dashboard'], 'Beranda', '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>'],
                     ['petugas.pesanan-masuk', ['petugas.pesanan-masuk'], 'Pesanan', '<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>'],
                     ['petugas.pesanan-saya', ['petugas.pesanan-saya', 'petugas.pesanan.show'], 'Kerjaanku', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
-                    ['petugas.dompet', ['petugas.dompet'], 'Dompet', '<path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2"/><path d="M16 14.5h1"/>'],
                     ['petugas.ulasan', ['petugas.ulasan'], 'Ulasan', '<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>'],
+                    ['petugas.dompet', ['petugas.dompet'], 'Dompet', '<path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2"/><path d="M16 14.5h1"/>'],
                 ];
             @endphp
             <nav aria-label="Menu petugas">
