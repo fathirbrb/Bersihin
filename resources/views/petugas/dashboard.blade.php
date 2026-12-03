@@ -21,6 +21,25 @@
         </div>
     @endif
 
+    {{-- Saldo dompet di atas --}}
+    <div class="daftar">
+        <a href="{{ route('petugas.dompet') }}" class="baris">
+            <span>
+                <span class="sub-baris">Saldo dompet</span>
+                <span class="judul-baris harga">{{ $petugas->saldoTampil() }}</span>
+            </span>
+            <span class="sub-baris">
+                @if($adaPencairan)
+                    Pencairan diproses
+                @elseif($petugas->saldo_wallet >= $minPayout)
+                    Siap dicairkan
+                @else
+                    Kurang Rp{{ number_format($minPayout - $petugas->saldo_wallet, 0, ',', '.') }} lagi
+                @endif
+            </span>
+        </a>
+    </div>
+
     <h2 class="bagian">Kerjaan berikutnya</h2>
 
     @if($pesananBerikutnya)
@@ -60,14 +79,4 @@
         <span>Rating <b>{{ $rataRating ? number_format($rataRating, 1, ',', '.') : '-' }}</b></span>
     </div>
 
-    <h2 class="bagian">Wallet</h2>
-    <div class="daftar">
-        <a href="{{ route('petugas.wallet') }}" class="baris">
-            <span>
-                <span class="judul-baris harga">Rp{{ number_format($petugas->saldo_wallet, 0, ',', '.') }}</span>
-                <span class="sub-baris">Minimum payout Rp{{ number_format($minPayout, 0, ',', '.') }}</span>
-            </span>
-            <span class="btn btn-kedua btn-kecil">Lihat wallet</span>
-        </a>
-    </div>
 @endsection

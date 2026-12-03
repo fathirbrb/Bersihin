@@ -5,13 +5,14 @@ namespace Database\Seeders;
 use App\Models\PaketLayanan;
 use App\Models\Pesanan;
 use App\Models\User;
+use App\Services\WalletService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class DataDummySeeder extends Seeder
 {
-    public function run(): void
+    public function run(WalletService $wallet): void
     {
         // Lewati bila pesanan sudah ada
         if (Pesanan::exists()) {
@@ -73,6 +74,9 @@ class DataDummySeeder extends Seeder
             if ($ulasan) {
                 $pesanan->ulasan()->create(['rating' => $ulasan[0], 'komentar' => $ulasan[1]]);
             }
+
+            // Selesai dan lunas masuk wallet
+            $wallet->kreditPesananSelesai($pesanan);
         }
     }
 

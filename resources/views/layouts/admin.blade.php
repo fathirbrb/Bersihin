@@ -25,7 +25,7 @@
                     <li><a href="{{ route('admin.paket.index') }}" class="{{ request()->routeIs('admin.paket.*') ? 'aktif' : '' }}" @if(request()->routeIs('admin.paket.*')) aria-current="page" @endif>Paket</a></li>
                     <li><a href="{{ route('admin.pesanan.index') }}" class="{{ request()->routeIs('admin.pesanan.*') ? 'aktif' : '' }}" @if(request()->routeIs('admin.pesanan.*')) aria-current="page" @endif>Pesanan</a></li>
                     <li><a href="{{ route('admin.pembayaran.index') }}" class="{{ request()->routeIs('admin.pembayaran.*') ? 'aktif' : '' }}" @if(request()->routeIs('admin.pembayaran.*')) aria-current="page" @endif>Pembayaran</a></li>
-                    <li><a href="{{ route('admin.payout.index') }}" class="{{ request()->routeIs('admin.payout.*') ? 'aktif' : '' }}" @if(request()->routeIs('admin.payout.*')) aria-current="page" @endif>Payout</a></li>
+                    <li><a href="{{ route('admin.pencairan.index') }}" class="{{ request()->routeIs('admin.pencairan.*') ? 'aktif' : '' }}" @if(request()->routeIs('admin.pencairan.*')) aria-current="page" @endif>Pencairan</a></li>
                     <li><a href="{{ route('admin.pengguna.index') }}" class="{{ request()->routeIs('admin.pengguna.*') ? 'aktif' : '' }}" @if(request()->routeIs('admin.pengguna.*')) aria-current="page" @endif>Pengguna</a></li>
                 </ul>
             </nav>

@@ -118,10 +118,7 @@ class AdminController extends Controller
                 return 0;
             }
 
-            // Pesanan belum dimulai kembali ke antrean
-            return $petugas->pesananPetugas()
-                ->where('status', 'diterima')
-                ->update(['status' => 'menunggu', 'petugas_id' => null]);
+            return $petugas->lepasPesananBelumDimulai();
         });
 
         $pesan = $request->status_verifikasi === 'terverifikasi'
@@ -193,13 +190,18 @@ class AdminController extends Controller
     public function updateStatusPembayaran(Request $request, $id, WalletService $walletService)
     {
         $request->validate([
-            'status' => 'required|in:menunggu,lunas,ditolak',
+            'status' => 'required|in:lunas,ditolak',
         ]);
 
         $pembayaran = Pembayaran::with('pesanan')->findOrFail($id);
 
         if ($pembayaran->pesanan->status === 'dibatalkan') {
             return redirect()->back()->with('error', 'Pesanan ini sudah dibatalkan.');
+        }
+
+        // Keputusan admin final, saldo sudah terhitung
+        if ($pembayaran->status !== 'menunggu') {
+            return redirect()->back()->with('error', 'Pembayaran ini sudah diputuskan.');
         }
 
         $pembayaran->update([
@@ -248,30 +250,39 @@ class AdminController extends Controller
             $data['terakhir_aktif_pada'] = now();
         }
 
-        $user->update($data);
+        $dilepas = DB::transaction(function () use ($user, $data) {
+            $user->update($data);
+
+            return $data['status_akun'] === 'nonaktif' && $user->role === 'petugas'
+                ? $user->lepasPesananBelumDimulai()
+                : 0;
+        });
 
         $pesan = $request->status_akun === 'aktif'
             ? "Akun {$user->nama} diaktifkan kembali."
             : "Akun {$user->nama} dinonaktifkan.";
 
+        if ($dilepas > 0) {
+            $pesan .= " {$dilepas} pesanan dikembalikan ke antrean.";
+        }
+
         return redirect()->back()->with('success', $pesan);
     }
 
-    // Daftar pencairan wallet petugas
-    public function indexPayout()
+    // Daftar pencairan dompet petugas
+    public function indexPencairan()
     {
-        $payouts = Payout::with('petugas')
+        $pencairan = Payout::with('petugas')
             ->orderByRaw("CASE WHEN status = 'menunggu' THEN 0 ELSE 1 END")
             ->latest()
             ->get();
 
-        $payoutMenungguCount = $payouts->where('status', 'menunggu')->count();
-        $minPayout = (int) config('bersihin.wallet.min_payout', 500000);
+        $menungguCount = $pencairan->where('status', 'menunggu')->count();
 
-        return view('admin.payout', compact('payouts', 'payoutMenungguCount', 'minPayout'));
+        return view('admin.pencairan', compact('pencairan', 'menungguCount'));
     }
 
-    public function prosesPayout(Request $request, Payout $payout, WalletService $walletService)
+    public function prosesPencairan(Request $request, Payout $payout, WalletService $walletService)
     {
         $request->validate([
             'status'        => 'required|in:selesai,ditolak',
@@ -285,8 +296,8 @@ class AdminController extends Controller
         }
 
         $pesan = $request->status === 'selesai'
-            ? "Payout #{$payout->id} ditandai selesai dan saldo petugas dipotong."
-            : "Payout #{$payout->id} ditolak.";
+            ? "Pencairan Rp" . number_format($payout->jumlah, 0, ',', '.') . " untuk {$payout->petugas->nama} sudah cair."
+            : "Pencairan {$payout->petugas->nama} ditolak.";
 
         return redirect()->back()->with('success', $pesan);
     }
