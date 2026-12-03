@@ -42,6 +42,8 @@ Route::middleware(['auth', 'role:petugas'])
         Route::post('/pesanan/{id}/kerjakan',[PetugasController::class, 'kerjakan'])->name('pesanan.kerjakan');
         Route::post('/pesanan/{id}/selesai', [PetugasController::class, 'selesai'])->name('pesanan.selesai');
         Route::get('/ulasan',                [PetugasController::class, 'ulasan'])->name('ulasan');
+        Route::get('/wallet',                [PetugasController::class, 'wallet'])->name('wallet');
+        Route::post('/wallet/payout',        [PetugasController::class, 'ajukanPayout'])->name('wallet.payout');
         Route::get('/profil',                [PetugasController::class, 'profil'])->name('profil');
         Route::put('/profil',                [PetugasController::class, 'updateProfil'])->name('profil.update');
         Route::put('/profil/password',       [PetugasController::class, 'updatePassword'])->name('profil.password');
@@ -100,4 +102,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/pesanan',                              [AdminController::class, 'indexPesanan'])->name('pesanan.index');
         Route::get('/pembayaran',                           [AdminController::class, 'indexPembayaran'])->name('pembayaran.index');
         Route::put('/pembayaran/{id}/status',               [AdminController::class, 'updateStatusPembayaran'])->name('pembayaran.status');
+
+        // Pengguna & Payout Wallet
+        Route::get('/pengguna',                             [AdminController::class, 'indexPengguna'])->name('pengguna.index');
+        Route::put('/pengguna/{id}/status-akun',            [AdminController::class, 'updateStatusAkun'])->name('pengguna.status');
+        Route::get('/payout',                               [AdminController::class, 'indexPayout'])->name('payout.index');
+        Route::put('/payout/{payout}/proses',               [AdminController::class, 'prosesPayout'])->name('payout.proses');
     });

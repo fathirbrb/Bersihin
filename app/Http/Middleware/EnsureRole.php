@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 // Pemakaian: ->middleware('role:admin')
@@ -16,6 +17,17 @@ class EnsureRole
         if (!$user) {
             return redirect()->route('login');
         }
+
+        if ($user->nonaktifkanJikaTidakAktif()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')
+                ->with('error', 'Akunmu dinonaktifkan karena tidak aktif 30 hari atau oleh admin.');
+        }
+
+        $user->catatAktivitas();
 
         if (!in_array($user->role, $roles, true)) {
             return match ($user->role) {

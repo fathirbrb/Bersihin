@@ -59,4 +59,15 @@
         <span><b>{{ $jumlahSelesai }}</b> sudah beres</span>
         <span>Rating <b>{{ $rataRating ? number_format($rataRating, 1, ',', '.') : '-' }}</b></span>
     </div>
+
+    <h2 class="bagian">Wallet</h2>
+    <div class="daftar">
+        <a href="{{ route('petugas.wallet') }}" class="baris">
+            <span>
+                <span class="judul-baris harga">Rp{{ number_format($petugas->saldo_wallet, 0, ',', '.') }}</span>
+                <span class="sub-baris">Minimum payout Rp{{ number_format($minPayout, 0, ',', '.') }}</span>
+            </span>
+            <span class="btn btn-kedua btn-kecil">Lihat wallet</span>
+        </a>
+    </div>
 @endsection

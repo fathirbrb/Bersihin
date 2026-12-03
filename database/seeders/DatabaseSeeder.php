@@ -18,8 +18,10 @@ class DatabaseSeeder extends Seeder
                 'nama'              => 'Admin Bersihin',
                 'password'          => Hash::make('password'),
                 'no_hp'             => '081200000000',
-                'role'              => 'admin',
-                'status_verifikasi' => 'terverifikasi',
+                'role'                => 'admin',
+                'status_verifikasi'   => 'terverifikasi',
+                'status_akun'         => 'aktif',
+                'terakhir_aktif_pada' => now(),
             ]
         );
 
@@ -27,11 +29,13 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'pelanggan@bersihin.id'],
             [
-                'nama'              => 'Budi Pelanggan',
-                'password'          => Hash::make('password'),
-                'no_hp'             => '081200000001',
-                'role'              => 'pelanggan',
-                'status_verifikasi' => 'terverifikasi',
+                'nama'                => 'Budi Pelanggan',
+                'password'            => Hash::make('password'),
+                'no_hp'               => '081200000001',
+                'role'                => 'pelanggan',
+                'status_verifikasi'   => 'terverifikasi',
+                'status_akun'         => 'aktif',
+                'terakhir_aktif_pada' => now(),
             ]
         );
 
@@ -39,11 +43,13 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'petugas@bersihin.id'],
             [
-                'nama'              => 'Siti Petugas',
-                'password'          => Hash::make('password'),
-                'no_hp'             => '081200000002',
-                'role'              => 'petugas',
-                'status_verifikasi' => 'terverifikasi',
+                'nama'                => 'Siti Petugas',
+                'password'            => Hash::make('password'),
+                'no_hp'               => '081200000002',
+                'role'                => 'petugas',
+                'status_verifikasi'   => 'terverifikasi',
+                'status_akun'         => 'aktif',
+                'terakhir_aktif_pada' => now(),
             ]
         );
 
