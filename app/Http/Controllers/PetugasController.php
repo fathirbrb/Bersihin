@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\KelolaProfil;
+use App\Models\Payout;
 use App\Models\Pesanan;
 use App\Models\Ulasan;
+use App\Models\WalletTransaksi;
+use App\Services\WalletService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use InvalidArgumentException;
 
 class PetugasController extends Controller
 {
@@ -40,13 +44,16 @@ class PetugasController extends Controller
             ->orderBy('jam_mulai')
             ->first();
 
+        $minPayout = (int) config('bersihin.wallet.min_payout', 500000);
+
         return view('petugas.dashboard', compact(
             'petugas',
             'pesananBerikutnya',
             'jumlahPesananMasuk',
             'jumlahDikerjakan',
             'jumlahSelesai',
-            'rataRating'
+            'rataRating',
+            'minPayout'
         ));
     }
 
@@ -155,7 +162,7 @@ class PetugasController extends Controller
     }
 
     // Status dikerjakan menjadi selesai
-    public function selesai($id)
+    public function selesai($id, WalletService $walletService)
     {
         $pesanan = Pesanan::where('petugas_id', Auth::id())->findOrFail($id);
 
@@ -164,8 +171,50 @@ class PetugasController extends Controller
         }
 
         $pesanan->update(['status' => 'selesai']);
+        $walletService->kreditPesananSelesai($pesanan);
 
         return redirect()->back()->with('success', 'Mantap, pesanan beres.');
+    }
+
+    // Ringkasan saldo dan riwayat wallet petugas
+    public function wallet()
+    {
+        $petugas = Auth::user();
+        $minPayout = (int) config('bersihin.wallet.min_payout', 500000);
+        $feePersen = (int) config('bersihin.wallet.fee_persen', 10);
+
+        $transaksi = WalletTransaksi::with('pesanan.paketLayanan')
+            ->where('petugas_id', $petugas->id)
+            ->latest()
+            ->get();
+
+        $payouts = Payout::where('petugas_id', $petugas->id)
+            ->latest()
+            ->get();
+
+        $adaMenunggu = $payouts->where('status', 'menunggu')->isNotEmpty();
+
+        return view('petugas.wallet', compact(
+            'petugas',
+            'minPayout',
+            'feePersen',
+            'transaksi',
+            'payouts',
+            'adaMenunggu'
+        ));
+    }
+
+    // Ajukan pencairan wallet ke admin
+    public function ajukanPayout(WalletService $walletService)
+    {
+        try {
+            $walletService->ajukanPayout(Auth::user());
+        } catch (InvalidArgumentException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('petugas.wallet')
+            ->with('success', 'Pengajuan payout dikirim ke admin.');
     }
 
     // Ulasan dari pesanan yang dikerjakan petugas

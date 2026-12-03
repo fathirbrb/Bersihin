@@ -53,9 +53,22 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($kunci);
+        $user = Auth::user();
+
+        if ($user->nonaktifkanJikaTidakAktif()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Akunmu dinonaktifkan karena tidak aktif 30 hari atau oleh admin. Hubungi admin untuk mengaktifkan kembali.']);
+        }
+
+        $user->forceFill(['terakhir_aktif_pada' => now()])->saveQuietly();
         $request->session()->regenerate();
 
-        return $this->redirectBerdasarkanRole(Auth::user());
+        return $this->redirectBerdasarkanRole($user);
     }
 
     // Registrasi
@@ -92,12 +105,14 @@ class AuthController extends Controller
         $statusVerifikasi = $request->role === 'petugas' ? 'menunggu' : 'terverifikasi';
 
         $user = User::create([
-            'nama'              => $request->nama,
-            'email'             => $request->email,
-            'no_hp'             => $request->no_hp,
-            'role'              => $request->role,
-            'status_verifikasi' => $statusVerifikasi,
-            'password'          => Hash::make($request->password),
+            'nama'                => $request->nama,
+            'email'               => $request->email,
+            'no_hp'               => $request->no_hp,
+            'role'                => $request->role,
+            'status_verifikasi'   => $statusVerifikasi,
+            'status_akun'         => 'aktif',
+            'terakhir_aktif_pada' => now(),
+            'password'            => Hash::make($request->password),
         ]);
 
         Auth::login($user);

@@ -34,6 +34,9 @@
                                 @else
                                     <span class="status s-batal">Ditolak</span>
                                 @endif
+                                @if($item->status_akun === 'nonaktif')
+                                    <span class="status s-batal">Nonaktif</span>
+                                @endif
                             </td>
                             <td data-label="">
                                 <form action="{{ route('admin.petugas.verifikasi', $item->id) }}" method="POST" class="aksi">

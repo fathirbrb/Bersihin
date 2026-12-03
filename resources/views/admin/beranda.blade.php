@@ -10,7 +10,7 @@
 
     <h2 class="bagian bagian-awal">Perlu dicek</h2>
 
-    @if($pembayaranMenungguCount > 0 || $petugasMenungguCount > 0)
+    @if($pembayaranMenungguCount > 0 || $petugasMenungguCount > 0 || $payoutMenungguCount > 0)
         <div class="daftar">
             @if($pembayaranMenungguCount > 0)
                 <a href="{{ route('admin.pembayaran.index') }}" class="baris">
@@ -30,6 +30,18 @@
                         <span class="judul-baris"><span class="angka">{{ $petugasMenungguCount }}</span> petugas menunggu verifikasi</span>
                         @if($petugasMenungguTerbaru)
                             <span class="sub-baris">{{ $petugasMenungguTerbaru->nama }}, daftar {{ $petugasMenungguTerbaru->created_at->translatedFormat('d F') }}</span>
+                        @endif
+                    </span>
+                    <span class="status s-tunggu">Cek</span>
+                </a>
+            @endif
+
+            @if($payoutMenungguCount > 0)
+                <a href="{{ route('admin.payout.index') }}" class="baris">
+                    <span>
+                        <span class="judul-baris"><span class="angka">{{ $payoutMenungguCount }}</span> pengajuan payout menunggu</span>
+                        @if($payoutMenungguTerbaru)
+                            <span class="sub-baris">{{ $payoutMenungguTerbaru->petugas->nama ?? '-' }}, Rp{{ number_format($payoutMenungguTerbaru->jumlah, 0, ',', '.') }}</span>
                         @endif
                     </span>
                     <span class="status s-tunggu">Cek</span>

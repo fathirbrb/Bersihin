@@ -19,6 +19,9 @@ class User extends Authenticatable
         'foto',
         'role',
         'status_verifikasi',
+        'saldo_wallet',
+        'status_akun',
+        'terakhir_aktif_pada',
     ];
 
     protected $hidden = [
@@ -29,7 +32,9 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
+            'password'            => 'hashed',
+            'saldo_wallet'        => 'decimal:2',
+            'terakhir_aktif_pada' => 'datetime',
         ];
     }
 
@@ -41,6 +46,56 @@ class User extends Authenticatable
     public function pesananPetugas(): HasMany
     {
         return $this->hasMany(Pesanan::class, 'petugas_id');
+    }
+
+    public function walletTransaksi(): HasMany
+    {
+        return $this->hasMany(WalletTransaksi::class, 'petugas_id');
+    }
+
+    public function payout(): HasMany
+    {
+        return $this->hasMany(Payout::class, 'petugas_id');
+    }
+
+    // Nonaktifkan akun jika melewati batas hari tidak aktif
+    public function nonaktifkanJikaTidakAktif(int $hari = 30): bool
+    {
+        if ($this->status_akun === 'nonaktif') {
+            return true;
+        }
+
+        $acuan = $this->terakhir_aktif_pada ?? $this->created_at;
+        if ($acuan && $acuan->lte(now()->subDays($hari))) {
+            $this->forceFill(['status_akun' => 'nonaktif'])->save();
+            return true;
+        }
+
+        return false;
+    }
+
+    // Sinkronisasi massal akun yang tidak aktif
+    public static function nonaktifkanAkunTidakAktif(int $hari = 30): int
+    {
+        $batas = now()->subDays($hari);
+
+        return static::where('status_akun', 'aktif')
+            ->where(function ($query) use ($batas) {
+                $query->where('terakhir_aktif_pada', '<=', $batas)
+                    ->orWhere(function ($q) use ($batas) {
+                        $q->whereNull('terakhir_aktif_pada')
+                            ->where('created_at', '<=', $batas);
+                    });
+            })
+            ->update(['status_akun' => 'nonaktif']);
+    }
+
+    // Perbarui waktu aktivitas terakhir secara hemat
+    public function catatAktivitas(): void
+    {
+        if (!$this->terakhir_aktif_pada || $this->terakhir_aktif_pada->lte(now()->subMinutes(5))) {
+            $this->forceFill(['terakhir_aktif_pada' => now()])->saveQuietly();
+        }
     }
 
     public function dashboardRouteName(): ?string
