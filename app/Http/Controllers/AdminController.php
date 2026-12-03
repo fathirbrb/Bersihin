@@ -118,10 +118,7 @@ class AdminController extends Controller
                 return 0;
             }
 
-            // Pesanan belum dimulai kembali ke antrean
-            return $petugas->pesananPetugas()
-                ->where('status', 'diterima')
-                ->update(['status' => 'menunggu', 'petugas_id' => null]);
+            return $petugas->lepasPesananBelumDimulai();
         });
 
         $pesan = $request->status_verifikasi === 'terverifikasi'
@@ -193,13 +190,18 @@ class AdminController extends Controller
     public function updateStatusPembayaran(Request $request, $id, WalletService $walletService)
     {
         $request->validate([
-            'status' => 'required|in:menunggu,lunas,ditolak',
+            'status' => 'required|in:lunas,ditolak',
         ]);
 
         $pembayaran = Pembayaran::with('pesanan')->findOrFail($id);
 
         if ($pembayaran->pesanan->status === 'dibatalkan') {
             return redirect()->back()->with('error', 'Pesanan ini sudah dibatalkan.');
+        }
+
+        // Keputusan admin final, saldo sudah terhitung
+        if ($pembayaran->status !== 'menunggu') {
+            return redirect()->back()->with('error', 'Pembayaran ini sudah diputuskan.');
         }
 
         $pembayaran->update([
@@ -248,11 +250,21 @@ class AdminController extends Controller
             $data['terakhir_aktif_pada'] = now();
         }
 
-        $user->update($data);
+        $dilepas = DB::transaction(function () use ($user, $data) {
+            $user->update($data);
+
+            return $data['status_akun'] === 'nonaktif' && $user->role === 'petugas'
+                ? $user->lepasPesananBelumDimulai()
+                : 0;
+        });
 
         $pesan = $request->status_akun === 'aktif'
             ? "Akun {$user->nama} diaktifkan kembali."
             : "Akun {$user->nama} dinonaktifkan.";
+
+        if ($dilepas > 0) {
+            $pesan .= " {$dilepas} pesanan dikembalikan ke antrean.";
+        }
 
         return redirect()->back()->with('success', $pesan);
     }

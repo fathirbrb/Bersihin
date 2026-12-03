@@ -33,7 +33,7 @@
                                 <span class="judul-baris">{{ $item->petugas->nama ?? '-' }}</span>
                                 <span class="sub-baris">{{ $item->petugas->no_hp ?? '-' }}</span>
                             </td>
-                            <td data-label="Saldo saat ini" class="kanan harga">Rp{{ number_format($item->petugas->saldo_wallet ?? 0, 0, ',', '.') }}</td>
+                            <td data-label="Saldo saat ini" class="kanan harga">{{ $item->petugas?->saldoTampil() ?? '-' }}</td>
                             <td data-label="Jumlah payout" class="kanan harga">Rp{{ number_format($item->jumlah, 0, ',', '.') }}</td>
                             <td data-label="Diajukan" class="angka">{{ $item->created_at->translatedFormat('d M Y') }}</td>
                             <td data-label="Status">

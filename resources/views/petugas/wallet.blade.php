@@ -22,7 +22,7 @@
                 <span class="status s-netral">Belum cukup</span>
             @endif
         </div>
-        <p class="jam angka">Rp{{ number_format($petugas->saldo_wallet, 0, ',', '.') }}</p>
+        <p class="jam angka">{{ $petugas->saldoTampil() }}</p>
         <p class="sub-baris">Minimum payout Rp{{ number_format($minPayout, 0, ',', '.') }}</p>
 
         @if(!$adaMenunggu)
@@ -86,6 +86,8 @@
                             {{ $t->created_at->translatedFormat('d M Y, H.i') }}
                             @if($t->tipe === 'masuk')
                                 · Kotor Rp{{ number_format($t->jumlah_kotor, 0, ',', '.') }} · Fee Rp{{ number_format($t->fee_sistem, 0, ',', '.') }}
+                            @elseif($t->tipe === 'potongan')
+                                · Tunai Rp{{ number_format($t->jumlah_kotor, 0, ',', '.') }} sudah kamu terima
                             @endif
                         </span>
                     </span>

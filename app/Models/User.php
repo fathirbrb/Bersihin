@@ -65,6 +65,11 @@ class User extends Authenticatable
             return true;
         }
 
+        // Admin tidak pernah otomatis nonaktif
+        if ($this->role === 'admin') {
+            return false;
+        }
+
         $acuan = $this->terakhir_aktif_pada ?? $this->created_at;
         if ($acuan && $acuan->lte(now()->subDays($hari))) {
             $this->forceFill(['status_akun' => 'nonaktif'])->save();
@@ -80,6 +85,7 @@ class User extends Authenticatable
         $batas = now()->subDays($hari);
 
         return static::where('status_akun', 'aktif')
+            ->where('role', '!=', 'admin')
             ->where(function ($query) use ($batas) {
                 $query->where('terakhir_aktif_pada', '<=', $batas)
                     ->orWhere(function ($q) use ($batas) {
@@ -88,6 +94,22 @@ class User extends Authenticatable
                     });
             })
             ->update(['status_akun' => 'nonaktif']);
+    }
+
+    // Format rupiah, minus di depan
+    public function saldoTampil(): string
+    {
+        $saldo = (float) $this->saldo_wallet;
+
+        return ($saldo < 0 ? '-' : '') . 'Rp' . number_format(abs($saldo), 0, ',', '.');
+    }
+
+    // Pesanan belum dimulai kembali ke antrean
+    public function lepasPesananBelumDimulai(): int
+    {
+        return $this->pesananPetugas()
+            ->where('status', 'diterima')
+            ->update(['status' => 'menunggu', 'petugas_id' => null]);
     }
 
     // Perbarui waktu aktivitas terakhir secara hemat

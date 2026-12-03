@@ -64,7 +64,7 @@
     <div class="daftar">
         <a href="{{ route('petugas.wallet') }}" class="baris">
             <span>
-                <span class="judul-baris harga">Rp{{ number_format($petugas->saldo_wallet, 0, ',', '.') }}</span>
+                <span class="judul-baris harga">{{ $petugas->saldoTampil() }}</span>
                 <span class="sub-baris">Minimum payout Rp{{ number_format($minPayout, 0, ',', '.') }}</span>
             </span>
             <span class="btn btn-kedua btn-kecil">Lihat wallet</span>

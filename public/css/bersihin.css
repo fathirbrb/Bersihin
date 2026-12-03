@@ -162,6 +162,7 @@ a.baris:hover .judul-baris { color: var(--ember); }
 .s-jalan { background: var(--ember-muda); color: var(--ember-tua); }
 .s-beres { background: var(--ember); color: #fff; }
 .s-batal { background: var(--bahaya-muda); color: var(--bahaya); }
+.s-netral { background: var(--isian); color: var(--tinta-2); }
 
 /* Progres pesanan seperti air di ember */
 .level .tabung { height: 12px; border-radius: 6px; background: var(--keramik); overflow: hidden; }

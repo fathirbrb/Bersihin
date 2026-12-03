@@ -11,7 +11,7 @@ use InvalidArgumentException;
 
 class WalletService
 {
-    // Tambah saldo petugas saat pesanan selesai dan lunas
+    // Catat saldo petugas saat pesanan selesai dan lunas
     public function kreditPesananSelesai(Pesanan $pesanan): ?WalletTransaksi
     {
         return DB::transaction(function () use ($pesanan) {
@@ -26,9 +26,7 @@ class WalletService
                 return null;
             }
 
-            $sudahDikredit = WalletTransaksi::where('pesanan_id', $pesanan->id)
-                ->where('tipe', 'masuk')
-                ->exists();
+            $sudahDikredit = WalletTransaksi::where('pesanan_id', $pesanan->id)->exists();
 
             if ($sudahDikredit) {
                 return null;
@@ -42,6 +40,22 @@ class WalletService
             $feePersen = (int) config('bersihin.wallet.fee_persen', 10);
             $jumlahKotor = (float) $pesanan->total_harga;
             $feeSistem = round($jumlahKotor * ($feePersen / 100), 2);
+
+            // Tunai sudah dipegang petugas, saldo hanya dipotong fee
+            if ($pesanan->pembayaran->metode === 'tunai') {
+                $petugas->decrement('saldo_wallet', $feeSistem);
+
+                return WalletTransaksi::create([
+                    'petugas_id'    => $petugas->id,
+                    'pesanan_id'    => $pesanan->id,
+                    'tipe'          => 'potongan',
+                    'jumlah_kotor'  => $jumlahKotor,
+                    'fee_sistem'    => $feeSistem,
+                    'jumlah_bersih' => $feeSistem,
+                    'keterangan'    => 'Pesanan #' . $pesanan->id . ' dibayar tunai (potongan sistem ' . $feePersen . '%)',
+                ]);
+            }
+
             $jumlahBersih = round($jumlahKotor - $feeSistem, 2);
 
             $petugas->increment('saldo_wallet', $jumlahBersih);
