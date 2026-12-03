@@ -24,10 +24,15 @@ class DataDummySeeder extends Seeder
         $nadia = $this->akun('Nadia Putri', 'nadia@bersihin.id', '081272650894', 'pelanggan');
         $rina = $this->akun('Rina Wulandari', 'rina@bersihin.id', '089631842057', 'pelanggan');
         $this->akun('Andi Saputra', 'andi@bersihin.id', '082377108563', 'petugas', 'menunggu');
+        $dewi = $this->akun('Dewi Lestari', 'dewi@bersihin.id', '081369274015', 'petugas');
+        $yoga = $this->akun('Yoga Pratama', 'yoga@bersihin.id', '085758309642', 'pelanggan');
+        $maya = $this->akun('Maya Anggraini', 'maya@bersihin.id', '089507316284', 'pelanggan');
 
         $rajabasa = 'Jl. ZA Pagar Alam No. 48, Rajabasa, Bandar Lampung';
         $kedaton = 'Jl. Teuku Umar No. 127, Kedaton, Bandar Lampung';
         $wayHalim = 'Jl. Sultan Agung No. 36, Way Halim, Bandar Lampung';
+        $sukarame = 'Jl. Pangeran Antasari No. 82, Sukarame, Bandar Lampung';
+        $tanjungKarang = 'Jl. Kartini No. 15, Tanjung Karang Pusat, Bandar Lampung';
 
         // Selisih hari dihitung dari hari ini
         $daftar = [
@@ -40,6 +45,10 @@ class DataDummySeeder extends Seeder
             [$nadia, null, 'Deep Cleaning', 3, '08:00', 'menunggu', $kedaton, null, ['transfer', 'menunggu'], null],
             [$budi, null, 'Cuci Sofa dan Kasur', 4, '09:00', 'menunggu', $rajabasa, 'Sofa tiga dudukan', null, null],
             [$rina, null, 'Pembersihan Rutin', 6, '10:00', 'menunggu', $wayHalim, null, ['transfer', 'ditolak'], null],
+            [$yoga, $dewi, 'Deep Cleaning', -8, '08:00', 'selesai', $sukarame, null, ['transfer', 'lunas'], [5, 'Dapur sama kamar mandi bersih banget, keraknya hilang.']],
+            [$maya, $dewi, 'Pembersihan Rutin', -6, '10:00', 'selesai', $tanjungKarang, null, ['tunai', 'lunas'], [4, 'Rapi dan ramah. Telat 10 menit tapi ngabarin dulu.']],
+            [$yoga, $dewi, 'Pembersihan Rutin', -2, '13:00', 'selesai', $sukarame, null, ['transfer', 'lunas'], [5, 'Langganan tiap minggu, hasilnya selalu sama rapinya.']],
+            [$maya, $dewi, 'Pembersihan Pascarenovasi', 1, '08:00', 'diterima', $tanjungKarang, 'Debu semen di lantai dua', null, null],
         ];
 
         foreach ($daftar as $i => [$pelanggan, $petugas, $namaPaket, $hari, $jam, $status, $alamat, $catatan, $bayar, $ulasan]) {
