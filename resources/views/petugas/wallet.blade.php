@@ -3,12 +3,9 @@
 @section('title', 'Wallet')
 
 @section('content')
-    <div class="kepala kepala-baris">
-        <div>
-            <h1>Wallet</h1>
-            <p>Potongan sistem {{ $feePersen }}% per layanan selesai. Pencairan diproses admin.</p>
-        </div>
-        <a href="{{ route('petugas.dashboard') }}" class="btn btn-teks">Kembali</a>
+    <div class="kepala">
+        <h1>Wallet</h1>
+        <p>Potongan sistem {{ $feePersen }}% per layanan selesai. Pencairan diproses admin.</p>
     </div>
 
     <div class="kartu kartu-fokus">

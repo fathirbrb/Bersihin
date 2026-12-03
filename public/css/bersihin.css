@@ -282,7 +282,7 @@ dialog .aksi { justify-content: flex-end; margin-top: 8px; }
     .app .bar-isi { padding: 10px 16px; flex-wrap: nowrap; }
     .app .bar-isi > nav { margin-left: 0; }
     .app .bar-isi > .avatar { margin-left: auto; }
-    .tab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--keramik); border-top: 1px solid var(--garis); }
+    .tab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--keramik); border-top: 1px solid var(--garis); }
     .tab a { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 0 4px; font-size: 12px; line-height: 1.2; border-radius: 12px; text-align: center; }
     .tab a:hover { background: transparent; }
     .tab a.aktif { background: transparent; }
