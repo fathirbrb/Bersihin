@@ -1,5 +1,20 @@
 <?php
 
+$supabase = [
+    'driver' => 'supabase-s3',
+    'key' => env('SUPABASE_STORAGE_ACCESS_KEY_ID'),
+    'secret' => env('SUPABASE_STORAGE_SECRET_ACCESS_KEY'),
+    'region' => env('SUPABASE_STORAGE_REGION'),
+    'endpoint' => env('SUPABASE_STORAGE_ENDPOINT'),
+    'use_path_style_endpoint' => true,
+    'request_checksum_calculation' => 'when_required',
+    'response_checksum_validation' => 'when_required',
+    'http' => ['connect_timeout' => 5, 'timeout' => 10],
+    'retries' => 1,
+    'throw' => false,
+    'report' => false,
+];
+
 return [
 
     /*
@@ -58,6 +73,14 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
             'report' => false,
+        ],
+
+        'supabase-bukti' => $supabase + [
+            'bucket' => env('SUPABASE_STORAGE_BUKTI_BUCKET', 'bersihin-receipts'),
+        ],
+
+        'supabase-foto' => $supabase + [
+            'bucket' => env('SUPABASE_STORAGE_FOTO_BUCKET', 'bersihin-profiles'),
         ],
 
     ],

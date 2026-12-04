@@ -40,7 +40,7 @@
             </nav>
             <a href="{{ route('petugas.profil') }}" class="avatar" aria-label="Profil {{ Auth::user()->nama }}" @if(request()->routeIs('petugas.profil')) aria-current="page" @endif>
                 @if(Auth::user()->foto)
-                    <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="{{ Auth::user()->nama }}">
+                    <img src="{{ Auth::user()->fotoUrl() }}" alt="{{ Auth::user()->nama }}">
                 @else
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
                 @endif

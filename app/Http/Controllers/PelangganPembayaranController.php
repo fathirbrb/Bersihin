@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class PelangganPembayaranController extends Controller
 {
@@ -30,28 +31,38 @@ class PelangganPembayaranController extends Controller
                 ->with('error', 'Tidak dapat melakukan pembayaran untuk pesanan yang dibatalkan.');
         }
 
+        $disk = Storage::disk(config('bersihin.storage.bukti_disk'));
         $buktiBayarPath = null;
         if ($request->metode === 'transfer' && $request->hasFile('bukti_bayar')) {
-            $buktiBayarPath = $request->file('bukti_bayar')->store('bukti_pembayaran', 'local');
+            $buktiBayarPath = $disk->putFile('bukti_pembayaran', $request->file('bukti_bayar'));
+            if ($buktiBayarPath === false) {
+                return back()->with('error', 'Bukti pembayaran gagal disimpan. Silakan coba lagi.');
+            }
         }
 
-        if ($pembayaran) {
-            // Kirim ulang: ganti bukti lama
-            if ($pembayaran->bukti_bayar) {
-                Storage::disk('local')->delete($pembayaran->bukti_bayar);
+        $buktiLama = $pembayaran?->bukti_bayar;
+        $data = [
+            'metode'      => $request->metode,
+            'bukti_bayar' => $buktiBayarPath,
+            'status'      => 'menunggu',
+        ];
+
+        try {
+            if ($pembayaran) {
+                $pembayaran->update($data);
+            } else {
+                $pesanan->pembayaran()->create($data);
             }
-            $pembayaran->update([
-                'metode'      => $request->metode,
-                'bukti_bayar' => $buktiBayarPath,
-                'status'      => 'menunggu',
-            ]);
-        } else {
-            Pembayaran::create([
-                'pesanan_id'  => $pesanan->id,
-                'metode'      => $request->metode,
-                'bukti_bayar' => $buktiBayarPath,
-                'status'      => 'menunggu',
-            ]);
+        } catch (Throwable $error) {
+            if ($buktiBayarPath) {
+                $disk->delete($buktiBayarPath);
+            }
+
+            throw $error;
+        }
+
+        if ($buktiLama) {
+            $disk->delete($buktiLama);
         }
 
         return redirect()
@@ -66,11 +77,12 @@ class PelangganPembayaranController extends Controller
         $pemilik = $pembayaran->pesanan->pelanggan_id === $user->id;
 
         abort_unless($user->role === 'admin' || $pemilik, 403);
+        $disk = Storage::disk(config('bersihin.storage.bukti_disk'));
         abort_unless(
-            $pembayaran->bukti_bayar && Storage::disk('local')->exists($pembayaran->bukti_bayar),
+            $pembayaran->bukti_bayar && $disk->fileExists($pembayaran->bukti_bayar),
             404
         );
 
-        return Storage::disk('local')->response($pembayaran->bukti_bayar);
+        return $disk->response($pembayaran->bukti_bayar, headers: ['Cache-Control' => 'private, no-store']);
     }
 }

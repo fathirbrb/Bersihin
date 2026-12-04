@@ -31,7 +31,7 @@
             </nav>
             <a href="{{ route('admin.profil') }}" class="avatar" @if(request()->routeIs('admin.profil*')) aria-current="page" @endif aria-label="Profil {{ Auth::user()->nama ?? 'Admin' }}">
                 @if(Auth::user()?->foto)
-                    <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto {{ Auth::user()->nama }}">
+                    <img src="{{ Auth::user()->fotoUrl() }}" alt="Foto {{ Auth::user()->nama }}">
                 @else
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
                 @endif

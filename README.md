@@ -72,6 +72,8 @@ Pastikan perangkat sudah terpasang:
 
 ## Panduan Instalasi dan Menjalankan
 
+Untuk deployment dengan proyek Supabase dan Vercel, lihat [panduan deployment](deploy/VERCEL.md).
+
 ### 1. Clone Repositori
 ```bash
 git clone https://github.com/fathirbrb/Bersihin.git
