@@ -10,4 +10,8 @@ return [
         'fee_persen' => (int) env('WALLET_FEE_PERSEN', 10),
         'min_payout' => (int) env('WALLET_MIN_PAYOUT', 500000),
     ],
+    'storage' => [
+        'bukti_disk' => env('BERSIHIN_BUKTI_DISK', 'local'),
+        'foto_disk' => env('BERSIHIN_FOTO_DISK', 'public'),
+    ],
 ];

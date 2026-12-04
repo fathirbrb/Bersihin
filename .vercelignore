@@ -1,0 +1,14 @@
+.env
+.env.*
+/.aws
+/.git
+/.vercel
+/auth.json
+/bootstrap/cache/*.php
+/database/*.sqlite*
+/node_modules
+/public/storage
+/storage
+/tests
+/vendor
+/vercel-static

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -56,6 +57,21 @@ class User extends Authenticatable
     public function payout(): HasMany
     {
         return $this->hasMany(Payout::class, 'petugas_id');
+    }
+
+    public function fotoUrl(): ?string
+    {
+        if (!$this->foto) {
+            return null;
+        }
+
+        $disk = config('bersihin.storage.foto_disk');
+
+        if ($disk === 'public') {
+            return asset('storage/' . $this->foto);
+        }
+
+        return Storage::disk($disk)->temporaryUrl($this->foto, now()->addMinutes(10));
     }
 
     // Nonaktifkan akun jika melewati batas hari tidak aktif

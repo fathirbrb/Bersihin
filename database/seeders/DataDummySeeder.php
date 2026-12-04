@@ -9,6 +9,7 @@ use App\Services\WalletService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class DataDummySeeder extends Seeder
 {
@@ -107,7 +108,10 @@ class DataDummySeeder extends Seeder
     private function bukti(int $pesananId): string
     {
         $jalur = "bukti_pembayaran/transfer-{$pesananId}.png";
-        Storage::disk('local')->put($jalur, file_get_contents(__DIR__ . '/berkas/bukti-transfer.png'));
+        $disk = Storage::disk(config('bersihin.storage.bukti_disk'));
+        if (!$disk->put($jalur, file_get_contents(__DIR__ . '/berkas/bukti-transfer.png'))) {
+            throw new RuntimeException('Gagal menyimpan bukti transfer demo.');
+        }
 
         return $jalur;
     }

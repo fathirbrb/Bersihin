@@ -108,6 +108,34 @@ class PembayaranTest extends TestCase
         ]);
     }
 
+    public function test_bukti_pembayaran_menggunakan_disk_terkonfigurasi_dan_tetap_privat(): void
+    {
+        config(['bersihin.storage.bukti_disk' => 'supabase-bukti']);
+        $disk = Storage::fake('supabase-bukti');
+        $file = UploadedFile::fake()->image('bukti.png');
+
+        $this->actingAs($this->pelanggan)->post(route('pelanggan.pembayaran.store', $this->pesanan), [
+            'metode' => 'transfer',
+            'bukti_bayar' => $file,
+        ])->assertSessionHas('success');
+
+        $pembayaran = $this->pesanan->pembayaran()->firstOrFail();
+        $disk->assertExists($pembayaran->bukti_bayar);
+        Storage::disk('local')->assertMissing($pembayaran->bukti_bayar);
+        $url = route('bukti-bayar', $pembayaran);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertStreamedContent($file->getContent());
+
+        $pelangganLain = User::factory()->create(['role' => 'pelanggan']);
+        $this->actingAs($pelangganLain)->get($url)->assertForbidden();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get($url)->assertOk();
+    }
+
     public function test_validasi_transfer_wajib_unggah_bukti_bayar(): void
     {
         $response = $this->actingAs($this->pelanggan)->post(

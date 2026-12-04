@@ -3,6 +3,9 @@
 .env
 .env.backup
 .env.production
+.env.supabase
+/.vercel
+/vercel-static
 .phpactor.json
 .phpunit.result.cache
 /.fleet

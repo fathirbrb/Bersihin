@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 trait KelolaProfil
 {
@@ -27,14 +28,32 @@ trait KelolaProfil
 
         $data = Arr::only($valid, ['nama', 'email', 'no_hp']);
 
-        if ($request->boolean('hapus_foto') || $request->hasFile('foto')) {
-            if ($user->foto) {
-                Storage::disk('public')->delete($user->foto);
-            }
-            $data['foto'] = $request->file('foto')?->store('foto-profil', 'public');
-        }
+        if (!$request->boolean('hapus_foto') && !$request->hasFile('foto')) {
+            $user->update($data);
+        } else {
+            $disk = Storage::disk(config('bersihin.storage.foto_disk'));
+            $fotoLama = $user->foto;
+            $file = $request->file('foto');
+            $fotoBaru = $file ? $disk->putFile('foto-profil', $file) : null;
 
-        $user->update($data);
+            if ($fotoBaru === false) {
+                return back()->with('error', 'Foto profil gagal disimpan. Silakan coba lagi.');
+            }
+
+            try {
+                $user->update($data + ['foto' => $fotoBaru]);
+            } catch (Throwable $error) {
+                if ($fotoBaru) {
+                    $disk->delete($fotoBaru);
+                }
+
+                throw $error;
+            }
+
+            if ($fotoLama) {
+                $disk->delete($fotoLama);
+            }
+        }
 
         return redirect()->route($rute)->with('success', 'Profil disimpan.');
     }
