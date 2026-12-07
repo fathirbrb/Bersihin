@@ -90,7 +90,7 @@ class Pesanan extends Model
         return $this->hasOne(Pembayaran::class, 'pesanan_id');
     }
 
-    public function diskon(): HasOne
+    public function diskon(): BelongsTo
     {
         return $this->belongsTo(Diskon::class);
     }

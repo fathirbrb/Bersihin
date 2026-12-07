@@ -64,7 +64,7 @@
                         <span class="judul-baris">{{ $paket->nama_paket }}</span>
                         <span class="sub-baris">± {{ $paket->estimasi_durasi_jam }} jam</span>
                     </span>
-                    <span class="harga">Rp{{ number_format($paket->harga, 0, ',', '.') }}</span>
+                    <span class="harga">@include('partials.harga-paket')</span>
                 </a>
             @endforeach
         </div>

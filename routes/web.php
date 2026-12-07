@@ -109,6 +109,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/pengguna/{id}/status-akun',            [AdminController::class, 'updateStatusAkun'])->name('pengguna.status');
         Route::get('/pencairan',                            [AdminController::class, 'indexPencairan'])->name('pencairan.index');
         Route::put('/pencairan/{payout}/proses',            [AdminController::class, 'prosesPencairan'])->name('pencairan.proses');
-        Route::resource('diskon', DiskonController::class);
+        Route::resource('diskon', DiskonController::class)->only(['store', 'update', 'destroy']);
 
     });

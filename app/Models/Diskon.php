@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Diskon extends Model
 {
+    protected $table = 'diskon';
+
     protected $fillable = [
         'nama',
         'persen',

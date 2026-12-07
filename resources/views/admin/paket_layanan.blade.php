@@ -28,7 +28,7 @@
                                 <span class="sub-baris">{{ $paket->deskripsi }}</span>
                             </td>
                             <td data-label="Durasi" class="angka">± {{ $paket->estimasi_durasi_jam }} jam</td>
-                            <td data-label="Harga" class="kanan harga">Rp{{ number_format($paket->harga, 0, ',', '.') }}</td>
+                            <td data-label="Harga" class="kanan harga">@include('partials.harga-paket')</td>
                             <td data-label="">
                                 <div class="aksi">
                                     <button type="button" class="btn btn-kedua btn-kecil" data-buka="dialog-paket"

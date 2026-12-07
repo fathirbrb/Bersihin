@@ -39,6 +39,12 @@
                 @else
                     <dd>Belum ada</dd>
                 @endif
+                @if($pesanan->potongan > 0)
+                    <dt>Harga paket</dt>
+                    <dd class="angka">Rp{{ number_format($pesanan->harga_awal, 0, ',', '.') }}</dd>
+                    <dt>Diskon{{ $pesanan->diskon ? ' ' . $pesanan->diskon->persen . '%' : '' }}</dt>
+                    <dd class="angka">-Rp{{ number_format($pesanan->potongan, 0, ',', '.') }}</dd>
+                @endif
                 <dt>Harga</dt>
                 <dd class="angka">Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}</dd>
             </dl>

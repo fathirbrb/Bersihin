@@ -55,6 +55,8 @@ class PelangganPesananController extends Controller
     public function store(StorePesananRequest $request): RedirectResponse
     {
         $paket = PaketLayanan::findOrFail($request->paket_layanan_id);
+        $diskon = $paket->diskonBerlaku();
+        $harga = $paket->hargaAkhir();
 
         $pesanan = Pesanan::create([
             'pelanggan_id'     => Auth::id(),
@@ -64,7 +66,11 @@ class PelangganPesananController extends Controller
             'jam_mulai'        => $request->jam_mulai,
             'durasi_jam'       => $paket->estimasi_durasi_jam,
             'catatan'          => $request->catatan,
-            'total_harga'      => $paket->harga,
+            'diskon_id'        => $diskon?->id,
+            'harga_awal'       => $paket->harga,
+            'potongan'         => $paket->harga - $harga,
+            'harga_akhir'      => $harga,
+            'total_harga'      => $harga,
             'status'           => 'menunggu',
         ]);
 

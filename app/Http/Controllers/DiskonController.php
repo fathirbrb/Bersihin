@@ -3,27 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Diskon;
-use App\Models\PaketLayanan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class DiskonController extends Controller
 {
-    public function index(): View
-    {
-        $diskon = Diskon::with('paket')->latest()->get();
-
-        return view('admin.diskon.index', compact('diskon'));
-    }
-
-    public function create(): View
-    {
-        $pakets = PaketLayanan::orderBy('nama')->get();
-
-        return view('admin.diskon.create', compact('pakets'));
-    }
-
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -36,14 +20,7 @@ class DiskonController extends Controller
 
         Diskon::create($data + ['aktif' => $request->boolean('aktif', true)]);
 
-        return redirect()->route('admin.diskon.index')->with('success', 'Diskon dibuat.');
-    }
-
-    public function edit(Diskon $diskon): View
-    {
-        $pakets = PaketLayanan::orderBy('nama')->get();
-
-        return view('admin.diskon.edit', compact('diskon', 'pakets'));
+        return redirect()->route('admin.paket.index')->with('success', 'Diskon dibuat.');
     }
 
     public function update(Request $request, Diskon $diskon): RedirectResponse
@@ -58,13 +35,13 @@ class DiskonController extends Controller
 
         $diskon->update($data + ['aktif' => $request->boolean('aktif')]);
 
-        return redirect()->route('admin.diskon.index')->with('success', 'Diskon diubah.');
+        return redirect()->route('admin.paket.index')->with('success', 'Diskon diubah.');
     }
 
     public function destroy(Diskon $diskon): RedirectResponse
     {
         $diskon->delete();
 
-        return redirect()->route('admin.diskon.index')->with('success', 'Diskon dihapus.');
+        return redirect()->route('admin.paket.index')->with('success', 'Diskon dihapus.');
     }
 }
