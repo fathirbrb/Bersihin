@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DiskonController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
@@ -108,4 +109,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/pengguna/{id}/status-akun',            [AdminController::class, 'updateStatusAkun'])->name('pengguna.status');
         Route::get('/pencairan',                            [AdminController::class, 'indexPencairan'])->name('pencairan.index');
         Route::put('/pencairan/{payout}/proses',            [AdminController::class, 'prosesPencairan'])->name('pencairan.proses');
+        Route::resource('diskon', DiskonController::class);
+
     });

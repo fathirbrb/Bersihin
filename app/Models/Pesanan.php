@@ -27,6 +27,10 @@ class Pesanan extends Model
         'catatan',
         'total_harga',
         'status',
+        'diskon_id',
+        'harga_awal',
+        'potongan',
+        'harga_akhir',
     ];
 
     protected function casts(): array
@@ -84,5 +88,10 @@ class Pesanan extends Model
     public function pembayaran(): HasOne
     {
         return $this->hasOne(Pembayaran::class, 'pesanan_id');
+    }
+
+    public function diskon(): HasOne
+    {
+        return $this->belongsTo(Diskon::class);
     }
 }

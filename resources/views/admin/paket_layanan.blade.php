@@ -40,6 +40,9 @@
                                             'estimasi_durasi_jam' => (int) $paket->estimasi_durasi_jam,
                                             'update_url' => route('admin.paket.update', $paket->id)
                                         ]) }}">Ubah</button>
+                                    <button class="btn btn-kedua btn-kecil" data-buka="dialog-diskon">
+                                        Promo
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -80,6 +83,54 @@
                     <input type="number" id="estimasi_durasi_jam" name="estimasi_durasi_jam" value="{{ old('estimasi_durasi_jam') }}" min="1" inputmode="numeric" required>
                     @error('estimasi_durasi_jam') <p class="galat">{{ $message }}</p> @enderror
                 </div>
+            </div>
+            <div class="aksi">
+                <button type="button" class="btn btn-teks" data-tutup>Batal</button>
+                <button type="submit" class="btn btn-utama btn-kecil">Simpan</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="dialog-diskon" aria-labelledby="judul-diskon" @if($errors->any()) data-langsung-buka @endif>
+        <h2 id="judul-diskon">Buat diskon</h2>
+        <p>Diskon tesssssss.</p>
+        <form action="{{ route('admin.diskon.store') }}" method="POST">
+            @csrf
+            <div class="isian @error('nama') isian-salah @enderror">
+                <label for="nama">Nama diskon</label>
+                <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required>
+                @error('nama') <p class="galat">{{ $message }}</p> @enderror
+            </div>
+            <div class="isian-dua">
+                <div class="isian @error('persen') isian-salah @enderror">
+                    <label for="persen">Persen (%)</label>
+                    <input type="number" id="persen" name="persen" value="{{ old('persen') }}" min="0" max="100" inputmode="numeric" required>
+                    @error('persen') <p class="galat">{{ $message }}</p> @enderror
+                </div>
+                <div class="isian @error('paket_layanan_id') isian-salah @enderror">
+                    <label for="paket_layanan_id">Paket</label>
+                    <select id="paket_layanan_id" name="paket_layanan_id">
+                        <option value="">Semua paket</option>
+                        @foreach(\App\Models\PaketLayanan::orderBy('nama_paket')->get() as $item)
+                        <option value="{{ $item->id }}" @selected(old('paket_layanan_id') == $item->id)>{{ $item->nama_paket }}</option>
+                        @endforeach
+                    </select>
+                    @error('paket_layanan_id') <p class="galat">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <div class="isian-dua">
+                <div class="isian @error('tanggal_mulai') isian-salah @enderror">
+                    <label for="tanggal_mulai">Tanggal mulai</label>
+                    <input type="date" id="tanggal_mulai" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required>
+                    @error('tanggal_mulai') <p class="galat">{{ $message }}</p> @enderror
+                </div>
+                <div class="isian @error('tanggal_berakhir') isian-salah @enderror">
+                    <label for="tanggal_berakhir">Tanggal berakhir</label>
+                    <input type="date" id="tanggal_berakhir" name="tanggal_berakhir" value="{{ old('tanggal_berakhir') }}" required>
+                    @error('tanggal_berakhir') <p class="galat">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <div class="isian">
+                <label><input type="checkbox" name="aktif" value="1" @checked(old('aktif', true))> Aktif</label>
             </div>
             <div class="aksi">
                 <button type="button" class="btn btn-teks" data-tutup>Batal</button>
