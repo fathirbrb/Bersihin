@@ -30,7 +30,7 @@ class PelangganUlasanController extends Controller
         return view('pelanggan.ulasan.index', compact('belumDiulas', 'sudahDiulas'));
     }
 
-    public function create(int $pesananId): View
+    public function create(int $pesananId): View|RedirectResponse
     {
         $pesanan = Pesanan::with(['paketLayanan', 'petugas'])
             ->where('pelanggan_id', Auth::id())
