@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DiskonController;
+use App\Http\Controllers\PelangganPromoController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
@@ -67,6 +68,8 @@ Route::middleware(['auth', 'role:pelanggan'])
 
         // Pembayaran
         Route::post('/pesanan/{pesananId}/pembayaran',      [PelangganPembayaranController::class, 'store'])->name('pembayaran.store');
+        Route::post('/pesanan/{id}/promo',                  [PelangganPromoController::class, 'pakai'])->name('promo.pakai');
+        Route::delete('/pesanan/{id}/promo',                [PelangganPromoController::class, 'lepas'])->name('promo.lepas');
 
         // Ulasan
         Route::get('/ulasan',                               [PelangganUlasanController::class, 'index'])->name('ulasan.index');

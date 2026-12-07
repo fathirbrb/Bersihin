@@ -182,7 +182,7 @@
                             <p>{{ $paket->deskripsi }}</p>
                         </div>
                         <div>
-                            <p class="harga">@include('partials.harga-paket')</p>
+                            <p class="harga">Rp{{ number_format($paket->harga, 0, ',', '.') }}</p>
                             <p class="durasi">± {{ $paket->estimasi_durasi_jam }} jam</p>
                         </div>
                     </div>

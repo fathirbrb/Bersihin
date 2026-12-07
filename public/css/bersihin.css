@@ -348,3 +348,7 @@ h2.bagian-awal { margin-top: 8px; }
 .atas-16 { margin-top: 16px; }
 .atas-40 { margin-top: 40px; }
 .bawah-12 { margin-bottom: 12px; }
+
+/* Isian kode promo dan tombolnya */
+.sejajar-isian { display: flex; gap: 8px; }
+.sejajar-isian input { flex: 1; min-width: 0; }

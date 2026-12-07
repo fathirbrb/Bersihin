@@ -17,13 +17,13 @@
         <legend>Paket</legend>
         @foreach($paketLayanan as $paket)
             <label class="opsi">
-                <input type="radio" name="paket_layanan_id" value="{{ $paket->id }}" data-harga="Rp{{ number_format($paket->hargaAkhir(), 0, ',', '.') }}" {{ (old('paket_layanan_id', $selectedPaketId ?? '') == $paket->id) || ($loop->first && !old('paket_layanan_id') && empty($selectedPaketId)) ? 'checked' : '' }} required>
+                <input type="radio" name="paket_layanan_id" value="{{ $paket->id }}" data-harga="Rp{{ number_format($paket->harga, 0, ',', '.') }}" {{ (old('paket_layanan_id', $selectedPaketId ?? '') == $paket->id) || ($loop->first && !old('paket_layanan_id') && empty($selectedPaketId)) ? 'checked' : '' }} required>
                 <span>
                     <span class="judul-baris">{{ $paket->nama_paket }}</span>
                     <span class="sub-baris">{{ $paket->deskripsi }}</span>
                 </span>
                 <span class="opsi-harga">
-                    <span class="harga">@include('partials.harga-paket')</span>
+                    <span class="harga">Rp{{ number_format($paket->harga, 0, ',', '.') }}</span>
                     <span class="sub-baris">± {{ $paket->estimasi_durasi_jam }} jam</span>
                 </span>
             </label>

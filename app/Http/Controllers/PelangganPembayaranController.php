@@ -31,6 +31,16 @@ class PelangganPembayaranController extends Controller
                 ->with('error', 'Tidak dapat melakukan pembayaran untuk pesanan yang dibatalkan.');
         }
 
+        // Kode yang lewat masa berlaku dibatalkan
+        if ($pesanan->potongan > 0 && ! $pesanan->diskon?->masihBerlaku()) {
+            $kode = $pesanan->diskon?->kode ?? 'promo';
+            $pesanan->pakaiDiskon(null);
+
+            return redirect(route('pelanggan.pesanan.show', $pesanan->id) . '#bayar')
+                ->with('error', "Kode {$kode} sudah tidak berlaku, potongan dibatalkan. Total sekarang Rp"
+                    . number_format($pesanan->total_harga, 0, ',', '.') . '. Cek lagi lalu kirim pembayaran.');
+        }
+
         $disk = Storage::disk(config('bersihin.storage.bukti_disk'));
         $buktiBayarPath = null;
         if ($request->metode === 'transfer' && $request->hasFile('bukti_bayar')) {

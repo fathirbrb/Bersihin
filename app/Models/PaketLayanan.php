@@ -27,22 +27,6 @@ class PaketLayanan extends Model
         ];
     }
 
-    // Diskon aktif terbesar, paket sendiri atau semua paket
-    public function diskonBerlaku(): ?Diskon
-    {
-        return once(fn () => Diskon::berlaku()
-            ->where(fn ($q) => $q->whereNull('paket_layanan_id')->orWhere('paket_layanan_id', $this->id))
-            ->orderByDesc('persen')
-            ->first());
-    }
-
-    public function hargaAkhir(): float
-    {
-        $diskon = $this->diskonBerlaku();
-
-        return $diskon ? $this->harga - $diskon->hitungPotongan($this->harga) : (float) $this->harga;
-    }
-
     public function pesanan(): HasMany
     {
         return $this->hasMany(Pesanan::class, 'paket_layanan_id');

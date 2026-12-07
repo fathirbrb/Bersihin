@@ -42,7 +42,7 @@
                 @if($pesanan->potongan > 0)
                     <dt>Harga paket</dt>
                     <dd class="angka">Rp{{ number_format($pesanan->harga_awal, 0, ',', '.') }}</dd>
-                    <dt>Diskon{{ $pesanan->diskon ? ' ' . $pesanan->diskon->persen . '%' : '' }}</dt>
+                    <dt>Promo{{ $pesanan->diskon ? ' ' . $pesanan->diskon->kode : '' }}</dt>
                     <dd class="angka">-Rp{{ number_format($pesanan->potongan, 0, ',', '.') }}</dd>
                 @endif
                 <dt>Harga</dt>
@@ -89,6 +89,40 @@
 
             @if(! $pesanan->pembayaran || $pesanan->pembayaran->status === 'ditolak')
                 <div class="kartu {{ $pesanan->pembayaran ? 'atas-12' : '' }}">
+                    @if($pesanan->diskon)
+                        <form action="{{ route('pelanggan.promo.lepas', $pesanan->id) }}" method="POST" class="baris baris-tipis bawah-12">
+                            @csrf
+                            @method('DELETE')
+                            <span>
+                                <span class="judul-baris">Kode {{ $pesanan->diskon->kode }} dipakai</span>
+                                <span class="sub-baris">Hemat Rp{{ number_format($pesanan->potongan, 0, ',', '.') }}, berlaku sampai {{ $pesanan->diskon->tanggal_berakhir->translatedFormat('d F Y') }}</span>
+                            </span>
+                            <button type="submit" class="btn btn-teks btn-kecil">Lepas</button>
+                        </form>
+                    @endif
+
+                    @foreach($promoTersedia as $promo)
+                        <form action="{{ route('pelanggan.promo.pakai', $pesanan->id) }}" method="POST" class="baris baris-tipis bawah-12">
+                            @csrf
+                            <input type="hidden" name="kode" value="{{ $promo->kode }}">
+                            <span>
+                                <span class="judul-baris">{{ $promo->kode }} · hemat {{ $promo->persen }}%</span>
+                                <span class="sub-baris">{{ $promo->nama }}, sampai {{ $promo->tanggal_berakhir->translatedFormat('d F Y') }}</span>
+                            </span>
+                            <button type="submit" class="btn btn-kedua btn-kecil">{{ $pesanan->diskon ? 'Ganti' : 'Pakai' }}</button>
+                        </form>
+                    @endforeach
+
+                    <form action="{{ route('pelanggan.promo.pakai', $pesanan->id) }}" method="POST" class="isian bawah-12 @error('kode', 'promo') isian-salah @enderror">
+                        @csrf
+                        <label for="kode-promo">Punya kode promo lain?</label>
+                        <div class="sejajar-isian">
+                            <input type="text" id="kode-promo" name="kode" value="{{ old('kode') }}" maxlength="30" autocapitalize="characters" placeholder="Masukkan kode" required>
+                            <button type="submit" class="btn btn-kedua btn-kecil">Pakai</button>
+                        </div>
+                        @error('kode', 'promo') <p class="galat" role="alert">{{ $message }}</p> @enderror
+                    </form>
+
                     <form action="{{ route('pelanggan.pembayaran.store', $pesanan->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @if($pesanan->pembayaran)

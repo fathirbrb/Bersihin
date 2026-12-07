@@ -64,10 +64,25 @@
                         <span class="judul-baris">{{ $paket->nama_paket }}</span>
                         <span class="sub-baris">± {{ $paket->estimasi_durasi_jam }} jam</span>
                     </span>
-                    <span class="harga">@include('partials.harga-paket')</span>
+                    <span class="harga">Rp{{ number_format($paket->harga, 0, ',', '.') }}</span>
                 </a>
             @endforeach
         </div>
+
+        @if($promo->isNotEmpty())
+            <h2 class="bagian">Kode promo</h2>
+            <p class="sub-baris bawah-12">Pakai di halaman pembayaran pesananmu.</p>
+            <div class="daftar">
+                @foreach($promo as $item)
+                    <div class="baris">
+                        <span>
+                            <span class="judul-baris">{{ $item->kode }} · hemat {{ $item->persen }}%</span>
+                            <span class="sub-baris">{{ $item->paket->nama_paket ?? 'Semua paket' }}, sampai {{ $item->tanggal_berakhir->translatedFormat('d F Y') }}</span>
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </section>
 </div>
 @endsection

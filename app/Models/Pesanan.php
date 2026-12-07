@@ -94,4 +94,19 @@ class Pesanan extends Model
     {
         return $this->belongsTo(Diskon::class);
     }
+
+    // Hitung ulang harga, null = tanpa diskon
+    public function pakaiDiskon(?Diskon $diskon): void
+    {
+        $awal = $this->harga_awal ?? $this->total_harga;
+        $potongan = $diskon ? $diskon->hitungPotongan($awal) : 0;
+
+        $this->update([
+            'diskon_id'   => $diskon?->id,
+            'harga_awal'  => $awal,
+            'potongan'    => $potongan,
+            'harga_akhir' => $awal - $potongan,
+            'total_harga' => $awal - $potongan,
+        ]);
+    }
 }

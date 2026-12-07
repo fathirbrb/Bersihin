@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\KelolaProfil;
+use App\Models\Diskon;
 use App\Models\PaketLayanan;
 use App\Models\Payout;
 use App\Models\Pembayaran;
@@ -136,8 +137,12 @@ class AdminController extends Controller
     public function indexPaket()
     {
         $paketLayanan = PaketLayanan::all();
+        $diskon = Diskon::with('paket')
+            ->withCount(['pesanan' => fn ($q) => $q->where('status', '!=', 'dibatalkan')])
+            ->latest()
+            ->get();
 
-        return view('admin.paket_layanan', compact('paketLayanan'));
+        return view('admin.paket_layanan', compact('paketLayanan', 'diskon'));
     }
 
     public function updatePaket(Request $request, PaketLayanan $paketLayanan)
